@@ -10,7 +10,6 @@ body {
     margin: 0;
     overflow: hidden;
 
-    /* Jemný nekonečný pohyb do strany */
     background-image: url('images/main.png');
     background-size: cover;
     background-position: center;
@@ -54,13 +53,11 @@ body {
     }
 }
 
-/* Menu stylování */
 .menu {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     align-items: center;
-    margin-top: 2rem;
 }
 
 /* Styl tlačítek v menu */
@@ -69,11 +66,24 @@ body {
     text-decoration: none;
     font-size: 2rem;
     transition: color 0.3s;
-    border: none; /* Žádný rámeček */
-    background: none; /* Žádné tlačítko */
+    text-shadow: 
+    2.5px 2.5px 0px black;
 }
 
-/* Efekt při najetí myší na tlačítko */
 .menu a:hover {
     color: #2cb9f4;
+}
+
+.music-toggle {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    font-size: 32px; 
+    color: white; 
+    cursor: pointer;
+    user-select: none; 
+    z-index: 100; 
+
+.music-toggle:hover {
+    color: #2cb9f4; 
 }

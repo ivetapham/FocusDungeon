@@ -13,20 +13,27 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('mouseenter', () => {
             console.log("NA ODKAZU JSOU HOVERS ZEJO");  
 
-            // Reset audio to start from the beginning
             sound.currentTime = 0;
-            
-            // Play sound and catch any errors
             sound.play().catch(error => {
                 console.log("CHYBA PŘI PŘEHRÁVÁNÍ ZVUKU:", error);
             });
         });
     });
 
-    sound.onload = () => {
-        console.log("JE TU ZVUK JUPI");
-    };
-    sound.onerror = () => {
-        console.log("CHYBA U NACTENI ZVUKU :(");
+    let isPlaying = true; // Hudba hraje při načtení stránky
+
+    window.toggleMusic = function() { // Přidal jsem "window" pro zajištění dostupnosti funkce z HTML
+        const audio = document.getElementById('background-music'); // Opraveno ID
+        const toggleIcon = document.querySelector('.music-toggle');
+
+        if (isPlaying) {
+            audio.pause();
+            toggleIcon.textContent = "►"; // Ikona pro přehrávání
+        } else {
+            audio.play();
+            toggleIcon.textContent = "⏸"; // Ikona pro pauzu
+        }
+
+        isPlaying = !isPlaying; // Přepnutí stavu
     };
 });
