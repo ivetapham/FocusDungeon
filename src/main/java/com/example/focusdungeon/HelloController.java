@@ -11,6 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
     @GetMapping("/hello")
     public String hello() {
-        return "Hello from Focus Dungeon Backend!";
+        return "Hello from Dungeon Backend chillax!";
     }
 }
