@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     sound.onload = () => {
-        console.log("Zvuk je načten.");
+        console.log("JE TU ZVUK JUPI");
     };
     sound.onerror = () => {
-        console.log("Došlo k chybě při načítání zvuku.");
+        console.log("CHYBA U NACTENI ZVUKU :(");
     };
 });
