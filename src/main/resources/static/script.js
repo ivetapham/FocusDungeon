@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     links.forEach(link => {
         link.addEventListener('mouseenter', () => {
-            console.log("Hover na odkazu");  
+            console.log("NA ODKAZU JSOU HOVERS ZEJO");  
 
             sound.currentTime = 0;
             sound.play();
