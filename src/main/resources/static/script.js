@@ -13,8 +13,13 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('mouseenter', () => {
             console.log("NA ODKAZU JSOU HOVERS ZEJO");  
 
+            // Reset audio to start from the beginning
             sound.currentTime = 0;
-            sound.play();
+            
+            // Play sound and catch any errors
+            sound.play().catch(error => {
+                console.log("CHYBA PŘI PŘEHRÁVÁNÍ ZVUKU:", error);
+            });
         });
     });
 
