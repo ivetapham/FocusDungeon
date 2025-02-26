@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,25 +8,71 @@
     <link rel="icon" href="images/favicon.png" type="image/png" />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </head>
-<body>
-    <div class="main-page">
-        <h1 class="visually-hidden">Focus Dungeon</h1>
-        <img src="images/title.png" alt="Focus Dungeon" />
 
-        <!-- TODO změna ikonky a songu (AI generated)-->
+<body>
+    <!-- Background Particles -->
+    <div class="background-particles"></div>
+
+    <div class="main-page">
+        <!-- Title -->
+        <h1 class="visually-hidden">Focus Dungeon</h1>
+        <div class="title-container">
+            <img src="images/title.png" alt="Focus Dungeon" class="title-image" />
+            <div class="particles"></div>
+        </div>
+
+        <!-- Music Toggle -->
         <div class="music-toggle" onclick="toggleMusic()">⏸</div>
         <audio id="background-music" src="sounds/silentQuest.mp3" loop autoplay></audio>
-        <!-- TODO jrefy a nový html stránky -->
+
+        <!-- Menu -->
         <div class="menu">
-            <a href="setTime.html">START</a>
-            <a href="#">PROFILE</a>
-            <a href="#">SETTINGS</a>
-            <!--TODO: všechny zdroje do credits-->
-            <a href="#">CREDITS</a> 
-            <a href="#">EXIT</a>
+            <a href="#" id="startButton">START</a>
+            <a href="profile.html" id="profileButton" class="hidden">PROFILE</a>
+            <a href="settings.html">SETTINGS</a>
+            <a href="credits.html">CREDITS</a>
+            <a href="#" id="logoutButton" class="hidden">LOGOUT</a>
+            <a href="#" id="exitButton">EXIT</a>
+        </div>
+    </div>
+
+    <div id="usernameDisplay" class="user-greeting"></div>
+
+    <!-- Login/Signup Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeModal('auth')"></div>
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('auth')">&times;</span>
+
+            <!-- Welcome Message -->
+            <h2>Welcome to Focus Dungeon!</h2>
+            <p>Please log in or sign up to continue.</p>
+
+            <!-- Tabs for Login and Signup -->
+            <div class="tabs">
+                <button id="loginTabButton" class="active" onclick="switchTab('login')">LOGIN</button>
+                <button id="signupTabButton" onclick="switchTab('signup')">SIGNUP</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="tab-content active" novalidate>
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit">LOGIN</button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="tab-content" novalidate>
+                <input type="text" id="newUsername" placeholder="Username" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="newPassword" placeholder="Password" required>
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                <button type="submit">SIGN UP</button>
+            </form>
         </div>
     </div>
 </body>
+
 </html>
