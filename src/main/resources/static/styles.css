@@ -83,6 +83,7 @@ body {
     cursor: pointer;
     user-select: none; 
     z-index: 100; 
+}
 
 .music-toggle:hover {
     color: #2cb9f4; 
