@@ -11,29 +11,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     links.forEach(link => {
         link.addEventListener('mouseenter', () => {
-            console.log("NA ODKAZU JSOU HOVERS ZEJO");  
+            console.log("Hover na odkazu");  
 
             sound.currentTime = 0;
             sound.play().catch(error => {
-                console.log("CHYBA PŘI PŘEHRÁVÁNÍ ZVUKU:", error);
+                console.log("Chyba při přehrávání zvuku:", error);
             });
         });
     });
 
-    let isPlaying = true; // Hudba hraje při načtení stránky
+    let isPlaying = true; 
 
-    window.toggleMusic = function() { // Přidal jsem "window" pro zajištění dostupnosti funkce z HTML
-        const audio = document.getElementById('background-music'); // Opraveno ID
+    window.toggleMusic = function() { 
+        const audio = document.getElementById('background-music'); 
         const toggleIcon = document.querySelector('.music-toggle');
+
+        //TODO: změna ikonky/ test UX
 
         if (isPlaying) {
             audio.pause();
-            toggleIcon.textContent = "►"; // Ikona pro přehrávání
+            toggleIcon.textContent = "►"; 
         } else {
             audio.play();
-            toggleIcon.textContent = "⏸"; // Ikona pro pauzu
+            toggleIcon.textContent = "⏸"; 
         }
 
-        isPlaying = !isPlaying; // Přepnutí stavu
+        isPlaying = !isPlaying; 
     };
 });
