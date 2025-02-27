@@ -12,12 +12,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/styles.css", "/script.js", "/images/", "/sounds/","/setTime.html").permitAll() // Povolit hlavní stránku a statické soubory
-                        .requestMatchers("/api/auth/**").permitAll() // Povolit registraci a login
-                        .anyRequest().authenticated() // Ostatní URL vyžadují přihlášení
+                        .requestMatchers("/", "/index.html", "/styles.css", "/script.js",
+                                "/js/**", "/images/**", "/sounds/**", "/setTime.html").permitAll() // Allow main page and static files
+                        .requestMatchers("/api/auth/**").permitAll() // Allow authentication endpoints
+                        .anyRequest().authenticated() // Other URLs require authentication
                 )
-                .formLogin(form -> form.disable()) // Zakázat defaultní login stránku Spring Security
-                .csrf(csrf -> csrf.disable()); // Prozatím vypnout CSRF ochranu (nutné pro frontend requests)
+                .cors(cors -> cors.disable()) // Disable CORS (consider enabling it with a proper configuration)
+                .csrf(csrf -> csrf.disable()) // Disable CSRF protection (for API-based apps)
+                .formLogin(form -> form.disable()); // Disable default login form
 
         return http.build();
     }

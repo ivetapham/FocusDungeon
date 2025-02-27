@@ -1,4 +1,4 @@
-import { switchTab, closeModal, openModal, loginUser, registerUser } from './auth.js';
+import { switchTab, closeModal, openModal, loginUser, registerUser, validateEmail } from './auth.js';
 import { createTitleParticles, createBackgroundParticles } from './particles.js';
 import { toggleMusic, setupHoverSounds } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
