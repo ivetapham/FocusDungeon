@@ -14,6 +14,16 @@ export function toggleMusic() {
     }
 }
 
+// Function to set the volume of the background music
+export function setVolume(volume) {
+    const audio = document.getElementById('background-music');
+    if (audio) {
+        audio.volume = volume; // Volume should be between 0 (silent) and 1 (full volume)
+    } else {
+        console.error("Background music audio element not found.");
+    }
+}
+
 // Function to play hover sound
 export function playHoverSound() {
     const sound = new Audio('sounds/button.mp3'); // Path to your hover sound file

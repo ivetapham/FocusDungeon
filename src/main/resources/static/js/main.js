@@ -1,6 +1,6 @@
 import { switchTab, closeModal, openModal, loginUser, registerUser, validateEmail } from './auth.js';
 import { createTitleParticles, createBackgroundParticles } from './particles.js';
-import { toggleMusic, setupHoverSounds } from './music.js';
+import { toggleMusic, setupHoverSounds, setVolume } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
 
 // Initialize particles
@@ -10,6 +10,8 @@ createBackgroundParticles();
 // Music toggle
 const musicToggle = document.querySelector('.music-toggle');
 const backgroundMusic = document.getElementById('background-music');
+
+setVolume(0.05);
 
 if (musicToggle) {
     musicToggle.addEventListener('click', toggleMusic);
