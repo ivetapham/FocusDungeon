@@ -35,16 +35,37 @@ export function openModal(modalType) {
 }
 
 // Mocked login function
-export function mockLogin(username, password) {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            if (username === "user" && password === "password") {
-                resolve({ success: true, username: "user" });
-            } else {
-                reject({ success: false, message: "Invalid username or password" });
-            }
-        }, 1000); // Simulate network delay
-    });
+export async function loginUser() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    if (!username || !password) {
+        alert("Please enter both username and password.");
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.text();
+
+        if (response.ok) {
+            alert("Login successful!");
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("username", username);
+            closeModal("auth");
+            updateUI();
+        } else {
+            alert("Login failed: " + result);
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Error connecting to server.");
+    }
 }
 
 // Mocked signup function
@@ -60,6 +81,48 @@ export function mockSignup(newUsername, email, newPassword) {
             }
         }, 1000); // Simulate network delay
     });
+}
+
+export async function registerUser() {
+    const username = document.getElementById("newUsername").value;
+    const email = document.getElementById("email").value; // Získání e-mailu
+    const password = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!username||!email||!password||!confirmPassword) {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match.");
+        return;
+    }
+
+    if (!validateEmail(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, email, password }) // Přidáno email
+        });
+
+        const result = await response.text();
+
+        if (response.ok) {
+            alert("Registration successful!");
+            closeModal("auth");
+        } else {
+            alert("Registration failed: " + result);
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Error connecting to server.");
+    }
 }
 
 // Helper function to validate email

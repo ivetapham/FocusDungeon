@@ -1,4 +1,4 @@
-import { switchTab, closeModal, openModal, mockLogin, mockSignup } from './auth.js';
+import { switchTab, closeModal, openModal, loginUser, registerUser } from './auth.js';
 import { createTitleParticles, createBackgroundParticles } from './particles.js';
 import { toggleMusic, setupHoverSounds } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
@@ -67,17 +67,23 @@ document.getElementById('loginForm').addEventListener('submit', function (event)
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
 
-    mockLogin(username, password)
+    loginUser(username, password)
         .then(response => {
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('username', response.username);
+            console.log('Login successful:', response);
+            localStorage.setItem('isLoggedIn', 'true'); // Simulate login state
+            localStorage.setItem('username', response.username); // Save username
             closeModal('auth');
-            document.getElementById('profileButton').classList.remove('hidden');
-            document.getElementById('logoutButton').classList.remove('hidden');
-            document.getElementById('usernameDisplay').textContent = response.username;
+            profileButton.classList.remove('hidden'); // Show profile button after login
+            logoutButton.classList.remove('hidden'); // Show logout button
+            if (usernameDisplay) {
+                usernameDisplay.textContent = response.username; // Update username display
+            } else {
+                console.error('usernameDisplay element not found'); // Debugging
+            }
         })
         .catch(error => {
-            alert(error.message);
+            console.log('Login failed:', error.message);
+            alert(error.message); // Show error message to user
         });
 });
 
@@ -94,16 +100,27 @@ document.getElementById('signupForm').addEventListener('submit', function (event
         return;
     }
 
-    mockSignup(newUsername, email, newPassword)
+    if (!validateEmail(email)) {
+        alert('Please enter a valid email address.');
+        return;
+    }
+
+    registerUser(newUsername, email, newPassword) // Přidáno email
         .then(response => {
+            console.log('Signup successful:', response);
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('username', response.username);
             closeModal('auth');
-            document.getElementById('profileButton').classList.remove('hidden');
-            document.getElementById('logoutButton').classList.remove('hidden');
-            document.getElementById('usernameDisplay').textContent = response.username;
+            profileButton.classList.remove('hidden');
+            logoutButton.classList.remove('hidden');
+            if (usernameDisplay) {
+                usernameDisplay.textContent = response.username;
+            } else {
+                console.error('usernameDisplay element not found');
+            }
         })
         .catch(error => {
+            console.log('Signup failed:', error.message);
             alert(error.message);
         });
 });
