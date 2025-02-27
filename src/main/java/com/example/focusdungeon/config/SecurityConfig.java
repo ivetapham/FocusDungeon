@@ -12,7 +12,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/styles.css", "/script.js", "/images/**", "/sounds/**").permitAll() // Povolit hlavní stránku a statické soubory
+                        .requestMatchers("/", "/index.html", "/styles.css", "/script.js", "/images/**", "/sounds/**","/setTime.html").permitAll() // Povolit hlavní stránku a statické soubory
                         .requestMatchers("/api/auth/**").permitAll() // Povolit registraci a login
                         .anyRequest().authenticated() // Ostatní URL vyžadují přihlášení
                 )

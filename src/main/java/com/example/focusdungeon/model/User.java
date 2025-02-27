@@ -19,4 +19,7 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    @Column(unique = true, nullable = false)  // Email musí být unikátní a nesmí být NULL
+    private String email;  // Přidání atributu email
 }

@@ -244,10 +244,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function registerUser() {
         const username = document.getElementById("newUsername").value;
+        const email = document.getElementById("email").value; // Získání e-mailu
         const password = document.getElementById("newPassword").value;
         const confirmPassword = document.getElementById("confirmPassword").value;
 
-        if (!username || !password || !confirmPassword) {
+        if (!username || !email || !password || !confirmPassword) {
             alert("Please fill in all fields.");
             return;
         }
@@ -257,11 +258,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (!validateEmail(email)) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
         try {
             const response = await fetch("http://localhost:8080/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({ username, email, password }) // Přidáno `email`
             });
 
             const result = await response.text();
@@ -319,38 +325,36 @@ document.addEventListener('DOMContentLoaded', () => {
         const newPassword = document.getElementById('newPassword').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
 
-        // Check if passwords match
         if (newPassword !== confirmPassword) {
             alert('Passwords do not match. Please try again.');
             return;
         }
 
-        // Validate email format
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
+        if (!validateEmail(email)) {
             alert('Please enter a valid email address.');
             return;
         }
 
-        registerUser(newUsername, email, newPassword)
+        registerUser(newUsername, email, newPassword) // Přidáno `email`
             .then(response => {
                 console.log('Signup successful:', response);
-                localStorage.setItem('isLoggedIn', 'true'); // Simulate login state
-                localStorage.setItem('username', response.username); // Save username
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', response.username);
                 closeModal('auth');
-                profileButton.classList.remove('hidden'); // Show profile button after signup
-                logoutButton.classList.remove('hidden'); // Show logout button
+                profileButton.classList.remove('hidden');
+                logoutButton.classList.remove('hidden');
                 if (usernameDisplay) {
-                    usernameDisplay.textContent = response.username; // Update username display
+                    usernameDisplay.textContent = response.username;
                 } else {
-                    console.error('usernameDisplay element not found'); // Debugging
+                    console.error('usernameDisplay element not found');
                 }
             })
             .catch(error => {
                 console.log('Signup failed:', error.message);
-                alert(error.message); // Show error message to user
+                alert(error.message);
             });
     });
+
 
     // Function to check if user is logged in
     function checkIfUserIsLoggedIn() {
