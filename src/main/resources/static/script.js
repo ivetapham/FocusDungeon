@@ -190,6 +190,40 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 1000); // Simulate network delay
         });
     }
+    async function loginUser() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        if (!username || !password) {
+            alert("Please enter both username and password.");
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:8080/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const result = await response.text();
+
+            if (response.ok) {
+                alert("Login successful!");
+                localStorage.setItem("isLoggedIn", "true");
+                localStorage.setItem("username", username);
+                closeModal("auth");
+                updateUI();
+            } else {
+                alert("Login failed: " + result);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Error connecting to server.");
+        }
+    }
+
+
 
     // Mocked signup function
     // TODO: Replace this with a real API call to the backend.
@@ -208,6 +242,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    async function registerUser() {
+        const username = document.getElementById("newUsername").value;
+        const password = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (!username || !password || !confirmPassword) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match.");
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:8080/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const result = await response.text();
+
+            if (response.ok) {
+                alert("Registration successful!");
+                closeModal("auth");
+            } else {
+                alert("Registration failed: " + result);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Error connecting to server.");
+        }
+    }
+
+
     // Helper function to validate email
     function validateEmail(email) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -220,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;
 
-        mockLogin(username, password)
+        loginUser(username, password)
             .then(response => {
                 console.log('Login successful:', response);
                 localStorage.setItem('isLoggedIn', 'true'); // Simulate login state
@@ -261,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        mockSignup(newUsername, email, newPassword)
+        registerUser(newUsername, email, newPassword)
             .then(response => {
                 console.log('Signup successful:', response);
                 localStorage.setItem('isLoggedIn', 'true'); // Simulate login state
