@@ -21,33 +21,63 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody UserRegistrationRequest request) {
+    public ResponseEntity<Map<String, Object>> register(@RequestBody UserRegistrationRequest request) {
         String username = request.getUsername();
         String email = request.getEmail();
         String password = request.getPassword();
 
-        if (userService.findUserByUsername(username).isPresent()) {
-            return ResponseEntity.badRequest().body("Username already exists!");
-        }
+        try {
+            if (userService.findUserByUsername(username).isPresent()) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "success", false,
+                        "message", "Username already exists!"
+                ));
+            }
 
-        if (userService.findUserByEmail(email).isPresent()) {
-            return ResponseEntity.badRequest().body("Email already registered!");
-        }
+            if (userService.findUserByEmail(email).isPresent()) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "success", false,
+                        "message", "Email already registered!"
+                ));
+            }
 
-        User user = userService.registerUser(username, email, password);
-        return ResponseEntity.ok("User " + user.getUsername() + " registered successfully!");
+            User user = userService.registerUser(username, email, password);
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "User registered successfully!",
+                    "username", user.getUsername()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                    "success", false,
+                    "message", "Internal server error: " + e.getMessage()
+            ));
+        }
     }
+
+
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
         String username = request.get("username");
         String password = request.get("password");
 
-        if (userService.authenticate(username, password)) {
-            return ResponseEntity.ok("Login successful!");
+        Optional<User> userOptional = userService.findUserByUsername(username);
+
+        if (userOptional.isPresent() && userService.authenticate(username, password)) {
+            User user = userOptional.get();
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Login successful!",
+                    "username", user.getUsername()
+            ));
         } else {
-            return ResponseEntity.status(401).body("Invalid username or password");
+            return ResponseEntity.status(401).body(Map.of(
+                    "success", false,
+                    "message", "Invalid username or password"
+            ));
         }
     }
+
 
 }

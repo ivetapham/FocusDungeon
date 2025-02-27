@@ -1,3 +1,5 @@
+import { updateUI } from './utils.js';
+
 // Function to switch between login and signup tabs
 export function switchTab(tab) {
     console.log('Switching to tab:', tab);
@@ -35,6 +37,39 @@ export function openModal(modalType) {
 }
 
 // Mocked login function
+
+
+
+export async function registerUser(username, email, password) {
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, email, password }),
+        });
+
+        console.log("Raw response:", response); // Debugging response
+
+        // Ensure response is valid
+        if (!response.ok) {
+            const errorText = await response.text(); // Try to get the error message
+            console.error("Registration failed:", errorText);
+            throw new Error(`Registration failed: ${errorText}`);
+        }
+
+        // Parse JSON response
+        const result = await response.json();
+        console.log("Parsed response:", result);
+
+        // Return result so the calling function can use it
+        return result;
+    } catch (error) {
+        console.error("Error connecting to server:", error);
+        throw error;
+    }
+}
+
+
 export async function loginUser() {
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
@@ -59,65 +94,11 @@ export async function loginUser() {
             localStorage.setItem("username", username);
             closeModal("auth");
             updateUI();
+
+            // Debugging: Log the username to the console
+            console.log("Logged in as:", username);
         } else {
             alert("Login failed: " + result);
-        }
-    } catch (error) {
-        console.error("Error:", error);
-        alert("Error connecting to server.");
-    }
-}
-
-// Mocked signup function
-export function mockSignup(newUsername, email, newPassword) {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            if (!newUsername || !email || !newPassword) {
-                reject({ success: false, message: "Please fill all fields" });
-            } else if (!validateEmail(email)) {
-                reject({ success: false, message: "Please enter a valid email address" });
-            } else {
-                resolve({ success: true, username: newUsername });
-            }
-        }, 1000); // Simulate network delay
-    });
-}
-
-export async function registerUser() {
-    const username = document.getElementById("newUsername").value;
-    const email = document.getElementById("email").value; // Získání e-mailu
-    const password = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-
-    if (!username||!email||!password||!confirmPassword) {
-        alert("Please fill in all fields.");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        alert("Passwords do not match.");
-        return;
-    }
-
-    if (!validateEmail(email)) {
-        alert("Please enter a valid email address.");
-        return;
-    }
-
-    try {
-        const response = await fetch("http://localhost:8080/api/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, email, password }) // Přidáno email
-        });
-
-        const result = await response.text();
-
-        if (response.ok) {
-            alert("Registration successful!");
-            closeModal("auth");
-        } else {
-            alert("Registration failed: " + result);
         }
     } catch (error) {
         console.error("Error:", error);

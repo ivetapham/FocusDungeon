@@ -62,34 +62,17 @@ document.getElementById('logoutButton').addEventListener('click', () => {
 });
 
 // Login form submission
-document.getElementById('loginForm').addEventListener('submit', function (event) {
+document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
 
-    loginUser(username, password)
-        .then(response => {
-            console.log('Login successful:', response);
-            localStorage.setItem('isLoggedIn', 'true'); // Simulate login state
-            localStorage.setItem('username', response.username); // Save username
-            closeModal('auth');
-            profileButton.classList.remove('hidden'); // Show profile button after login
-            logoutButton.classList.remove('hidden'); // Show logout button
-            if (usernameDisplay) {
-                usernameDisplay.textContent = response.username; // Update username display
-            } else {
-                console.error('usernameDisplay element not found'); // Debugging
-            }
-        })
-        .catch(error => {
-            console.log('Login failed:', error.message);
-            alert(error.message); // Show error message to user
-        });
+    await loginUser(); // Call without passing undefined values
 });
 
+
 // Signup form submission
-document.getElementById('signupForm').addEventListener('submit', function (event) {
+document.getElementById('signupForm').addEventListener('submit', async function (event) {
     event.preventDefault();
+
     const newUsername = document.getElementById('newUsername').value;
     const email = document.getElementById('email').value;
     const newPassword = document.getElementById('newPassword').value;
@@ -105,22 +88,33 @@ document.getElementById('signupForm').addEventListener('submit', function (event
         return;
     }
 
-    registerUser(newUsername, email, newPassword) // Přidáno email
-        .then(response => {
-            console.log('Signup successful:', response);
+    try {
+        const response = await registerUser(newUsername, email, newPassword); // ✅ Await the response
+
+        console.log('Signup successful:', response);
+
+        if (response && response.success) {
+            alert(response.message);
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('username', response.username);
-            closeModal('auth');
-            profileButton.classList.remove('hidden');
-            logoutButton.classList.remove('hidden');
+            closeModal("auth");
+
+            // Show profile and logout buttons
+            document.getElementById("profileButton").classList.remove('hidden');
+            document.getElementById("logoutButton").classList.remove('hidden');
+
+            // Set username display
+            const usernameDisplay = document.getElementById("usernameDisplay");
             if (usernameDisplay) {
                 usernameDisplay.textContent = response.username;
             } else {
                 console.error('usernameDisplay element not found');
             }
-        })
-        .catch(error => {
-            console.log('Signup failed:', error.message);
-            alert(error.message);
-        });
+        } else {
+            alert(`Registration failed: ${response.message}`);
+        }
+    } catch (error) {
+        console.log('Signup failed:', error.message);
+        alert(error.message);
+    }
 });
