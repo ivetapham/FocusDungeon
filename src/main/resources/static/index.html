@@ -8,7 +8,7 @@
     <link rel="icon" href="images/favicon.png" type="image/png" />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="js/main.js"></script>
 </head>
 
 <body>
@@ -24,7 +24,7 @@
         </div>
 
         <!-- Music Toggle -->
-        <div class="music-toggle" onclick="toggleMusic()">⏸</div>
+        <div class="music-toggle">⏸</div>
         <audio id="background-music" src="sounds/silentQuest.mp3" loop autoplay></audio>
 
         <!-- Menu -->
@@ -34,7 +34,6 @@
             <a href="settings.html">SETTINGS</a>
             <a href="credits.html">CREDITS</a>
             <a href="#" id="logoutButton" class="hidden">LOGOUT</a>
-            <a href="#" id="exitButton">EXIT</a>
         </div>
     </div>
 
@@ -42,9 +41,9 @@
 
     <!-- Login/Signup Modal -->
     <div id="authModal" class="modal hidden">
-        <div class="modal-overlay" onclick="closeModal('auth')"></div>
+        <div class="modal-overlay"></div>
         <div class="modal-content">
-            <span class="close" onclick="closeModal('auth')">&times;</span>
+            <span class="close">&times;</span>
 
             <!-- Welcome Message -->
             <h2>Welcome to Focus Dungeon!</h2>
@@ -52,8 +51,8 @@
 
             <!-- Tabs for Login and Signup -->
             <div class="tabs">
-                <button id="loginTabButton" class="active" onclick="switchTab('login')">LOGIN</button>
-                <button id="signupTabButton" onclick="switchTab('signup')">SIGNUP</button>
+                <button id="loginTabButton" class="active">LOGIN</button>
+                <button id="signupTabButton">SIGNUP</button>
             </div>
 
             <!-- Login Form -->

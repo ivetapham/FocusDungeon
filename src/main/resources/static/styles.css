@@ -357,3 +357,78 @@ body {
 .hidden {
     display: none;
 }
+
+/* Timer Container */
+.timer-container {
+    display: flex;
+    align-items: center; /* Vertically center the arrows and timer */
+    justify-content: center; /* Horizontally center the entire group */
+    gap: 2rem; /* Space between arrows and timer */
+    margin-top: 2rem;
+}
+
+/* Settings Button */
+.settings-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.settings-button a {
+    color: white;
+    text-decoration: none;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    transition: color 0.3s;
+}
+
+.settings-button a:hover {
+    color: #ccc; /* Light gray on hover */
+}
+
+/* Timer Display */
+.timer-display {
+    font-size: 6rem; /* Bigger timer */
+    color: white;
+    font-family: 'Press Start 2P', cursive;
+    text-shadow: none; /* No effects */
+}
+
+/* Arrow Buttons */
+.arrow {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 3rem; /* Bigger arrows */
+    cursor: pointer;
+    transition: color 0.3s;
+    font-family: 'Press Start 2P', cursive;
+    text-shadow: none; /* No effects */
+}
+
+.arrow.left {
+    transform: rotate(90deg); /* Point left (down arrow rotated -90deg) */
+}
+
+.arrow.right {
+    transform: rotate(-90deg); /* Point right (up arrow rotated 90deg) */
+}
+
+.arrow:hover {
+    color: #ccc; /* Light gray on hover */
+}
+
+/* Set Time Button */
+#setTimeButton {
+    font-size: 2rem;
+    margin-top: 2rem;
+    color: white;
+    text-decoration: none;
+    font-family: 'Press Start 2P', cursive;
+    transition: color 0.3s, transform 0.3s;
+}
+
+#setTimeButton:hover {
+    color: #ccc; /* Light gray on hover */
+    transform: scale(1.1);
+}
