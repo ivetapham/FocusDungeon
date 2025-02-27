@@ -36,9 +36,6 @@ export function openModal(modalType) {
     }
 }
 
-// Mocked login function
-
-
 
 export async function registerUser(username, email, password) {
     try {
