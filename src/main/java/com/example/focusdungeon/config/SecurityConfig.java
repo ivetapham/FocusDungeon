@@ -13,7 +13,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/styles.css", "/script.js",
-                                "/js/**", "/images/**", "/sounds/**","/css/**", "/setTime.html").permitAll() // Allow main page and static files
+                                "/js/**", "/images/**", "/sounds/**","/css/**", "/setTime.html","/css/base/**","/css/components/**","/css/pages/**").permitAll() // Allow main page and static files
                         .requestMatchers("/api/auth/**").permitAll() // Allow authentication endpoints
                         .anyRequest().authenticated() // Other URLs require authentication
                 )
