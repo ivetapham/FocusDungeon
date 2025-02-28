@@ -1,3 +1,14 @@
+/* Index Page Specific Styles */
+.main-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    width: 100%;
+    text-align: center;
+}
+
 .title-container {
     position: relative;
     display: inline-block;
@@ -29,24 +40,4 @@
     100% {
         transform: translateY(0);
     }
-}
-
-.particles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.particle {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    background: #2cb9f4;
-    border-radius: 50%;
-    opacity: 0;
-    animation: particle-float 3s infinite ease-out;
 }

@@ -1,5 +1,8 @@
 // music.js
 
+// Global sound volume setting
+window.soundVolume = 0.5; // Default sound effects volume
+
 // Function to toggle background music
 export function toggleMusic() {
     const audio = document.getElementById('background-music');
@@ -24,9 +27,15 @@ export function setVolume(volume) {
     }
 }
 
+// Function to set the volume of sound effects
+export function setSoundVolume(volume) {
+    window.soundVolume = volume; // Update the global sound volume setting
+}
+
 // Function to play hover sound
 export function playHoverSound() {
     const sound = new Audio('sounds/button.mp3'); // Path to your hover sound file
+    sound.volume = window.soundVolume; // Use the global sound volume setting
     sound.currentTime = 0; // Reset sound to the start
     sound.play().catch(error => {
         console.log("Error playing sound:", error);
@@ -45,5 +54,15 @@ export function setupHoverSounds() {
     const modalButtons = document.querySelectorAll('.modal-content button, .tabs button, .close');
     modalButtons.forEach(button => {
         button.addEventListener('mouseenter', playHoverSound);
+    });
+}
+
+// Function to play arrow sound
+export function playArrowSound() {
+    const sound = new Audio('sounds/arrow.mp3'); // Path to your arrow sound file
+    sound.volume = window.soundVolume; // Use the global sound volume setting
+    sound.currentTime = 0; // Reset sound to the start
+    sound.play().catch(error => {
+        console.log("Error playing sound:", error);
     });
 }

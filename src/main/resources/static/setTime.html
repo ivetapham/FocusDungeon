@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +10,8 @@
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="js/setTime.js"></script>
 </head>
-<body>
+
+<body class="set-time-page"> <!-- Add a page-specific class here -->
     <!-- Background Particles -->
     <div class="background-particles"></div>
 
@@ -17,13 +19,64 @@
         <!-- Title -->
         <h1 class="visually-hidden">Set Time</h1>
 
-                <!-- Music Toggle -->
-                <div class="music-toggle">⏸</div>
-                <audio id="background-music" src="sounds/silentQuest.mp3" loop autoplay></audio>
+        <!-- Music Toggle -->
+        <div class="music-toggle">⏸</div>
+        <audio id="background-music" src="sounds/silentQuest.mp3" loop autoplay></audio>
 
         <!-- Settings Button -->
         <div class="settings-button">
             <a href="settings.html">OPTIONS</a>
+        </div>
+
+        <!-- Options Modal -->
+        <div id="options-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <h2>Options</h2>
+                <!-- Close Button (X in the upper right corner) -->
+                <span class="close">&times;</span>
+
+                <!-- Music Volume -->
+                <div class="option-row">
+                    <label for="music-volume">Music Volume:</label>
+                    <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.5">
+                </div>
+
+                <div class="option-row">
+                    <label for="sound-volume">Sound Volume:</label>
+                    <input type="range" id="sound-volume" min="0" max="1" step="0.1" value="0.5">
+                </div>
+
+                <!-- Background Choice -->
+                <div class="option-row">
+                    <label for="background-choice">Background:</label>
+                    <select id="background-choice">
+                        <option value="main">Deep Forest</option>
+                        <option value="japan.gif">Tokyo Day</option>
+                    </select>
+                </div>
+
+                <!-- Music Choice -->
+                <div class="option-row">
+                    <label for="music-choice">Music:</label>
+                    <select id="music-choice">
+                        <option value="silentQuest">Silent Quest</option>
+                        <option value="snowyNight">Snowy Night</option>
+                        <option value="eternalSleep">Eternal Sleep</option>
+                        <option value="fallenKnight">Fallen Knight</option>
+                        <option value="underTheMoon">Under The Moon</option>
+                        <option value="tavernLullaby">Tavern Lullaby</option>
+                        <option value="finalBoss">Final Boss</option>
+                        <option value="dreamyReverie">Dreamy Reverie</option>
+                        <option value="lostInWaves">Lost In Waves</option>
+                    </select>
+                </div>
+
+                <!-- Exit Button -->
+                <div class="option-row">
+                    <button id="exit-button">Exit to Main Menu</button>
+                </div>
+            </div>
         </div>
 
         <!-- Timer Section -->
@@ -42,8 +95,30 @@
 
         <!-- Set Time Button -->
         <div class="menu">
-            <a href="focusMode.html" id="setTimeButton">SET TIME</a>
+            <button id="startFocusButton">START FOCUS MODE</button>
+        </div>
+
+        <!-- Focus Mode Section (Initially Hidden) -->
+        <div id="focus-mode" class="hidden">
+            <!-- Focus Timer Display -->
+            <div class="timer-display focus-display">
+                <span id="focus-hours">00</span>:<span id="focus-minutes">00</span>:<span id="focus-seconds">00</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="timer-progress" class="progress"></div>
+                </div>
+            </div>
+
+            <!-- Focus Controls -->
+            <div id="focus-controls">
+                <button id="pauseButton">PAUSE</button>
+                <button id="resetButton">RESET</button>
+            </div>
         </div>
     </div>
 </body>
+
 </html>

@@ -180,15 +180,19 @@ body {
     margin-top: 2rem;
 }
 
-.menu a {
+.menu a, .menu button {
     color: white;
     text-decoration: none;
     font-size: 2rem;
     transition: color 0.3s, transform 0.3s;
     text-shadow: 2.5px 2.5px 0px black;
+    background: none;
+    border: none;
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
 }
 
-.menu a:hover {
+.menu a:hover, .menu button:hover {
     color: #2cb9f4;
     transform: scale(1.1);
 }
@@ -355,7 +359,7 @@ body {
 }
 
 .hidden {
-    display: none;
+    display: none !important;
 }
 
 /* Timer Container */
@@ -383,7 +387,7 @@ body {
 }
 
 .settings-button a:hover {
-    color: #ccc; /* Light gray on hover */
+    color: #2cb9f4; /* Use theme blue on hover */
 }
 
 /* Timer Display */
@@ -391,7 +395,7 @@ body {
     font-size: 6rem; /* Bigger timer */
     color: white;
     font-family: 'Press Start 2P', cursive;
-    text-shadow: none; /* No effects */
+    text-shadow: 3px 3px 0px black; /* Added shadow for better visibility */
 }
 
 /* Arrow Buttons */
@@ -401,34 +405,313 @@ body {
     color: white;
     font-size: 3rem; /* Bigger arrows */
     cursor: pointer;
-    transition: color 0.3s;
+    transition: color 0.3s, transform 0.3s;
     font-family: 'Press Start 2P', cursive;
-    text-shadow: none; /* No effects */
+    text-shadow: 2px 2px 0px black;
 }
 
 .arrow.left {
-    transform: rotate(90deg); /* Point left (down arrow rotated -90deg) */
+    transform: rotate(90deg); /* Point left (down arrow rotated 90deg) */
 }
 
 .arrow.right {
-    transform: rotate(-90deg); /* Point right (up arrow rotated 90deg) */
+    transform: rotate(-90deg); /* Point right (up arrow rotated -90deg) */
 }
 
 .arrow:hover {
-    color: #ccc; /* Light gray on hover */
+    color: #2cb9f4; /* Use theme blue on hover */
+    transform: scale(1.1) rotate(90deg); /* Keep rotation while scaling */
 }
 
-/* Set Time Button */
-#setTimeButton {
-    font-size: 2rem;
+.arrow.right:hover {
+    transform: scale(1.1) rotate(-90deg); /* Keep rotation while scaling */
+}
+
+/* Start Focus Button */
+#startFocusButton {
+    font-size: 1.5rem;
+    padding: 1rem 2rem;
     margin-top: 2rem;
     color: white;
-    text-decoration: none;
+    background: none;
+    border: none;
     font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
     transition: color 0.3s, transform 0.3s;
+    text-shadow: 2px 2px 0px black;
 }
 
-#setTimeButton:hover {
-    color: #ccc; /* Light gray on hover */
-    transform: scale(1.1);
+#startFocusButton:hover {
+    color: #2cb9f4;
+    transform: scale(1.05);
+}
+
+/* Focus Mode Styles */
+#focus-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.focus-display {
+    color: #2cb9f4; /* Use the blue color from your theme */
+    margin-top: 2rem;
+}
+
+/* Close Button (X in the upper right corner) */
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.5rem;
+    color: white;
+    cursor: pointer;
+    background: none;
+    border: none;
+    transition: color 0.3s;
+}
+
+.close:hover {
+    color: #2cb9f4;
+}
+
+/* Option Rows (Labels and Inputs Side by Side) */
+.option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+/* Adjust the width of the exit button */
+#exit-button {
+    width: 80%; /* Adjust this value as needed */
+    margin: 0 auto; /* Center the button */
+}
+
+.option-row label {
+    color: white;
+    font-size: 0.8rem;
+    text-shadow: 1px 1px 0px black;
+    margin-right: 1rem;
+    white-space: nowrap; /* Prevent labels from breaking into multiple lines */
+    text-align: left; /* Align text to the left */
+}
+
+/* Add more space between "Options" and the first option */
+.modal-content h2 {
+    color: #2cb9f4;
+    font-size: 1.5rem;
+    margin-bottom: 2rem; /* Increase margin to add more space */
+    text-shadow: 2px 2px 0px black;
+}
+
+/* Style for range inputs only */
+.option-row input[type="range"] {
+    width: 60%; /* Adjust width for inputs */
+    cursor: pointer; /* Show pointer cursor */
+    background: transparent; /* Make the track background transparent */
+    -webkit-appearance: none; /* Remove default styling for WebKit browsers */
+    appearance: none; /* Remove default styling for other browsers */
+    border: none; /* Ensure no border is applied */
+    outline: none; /* Remove outline */
+    position: relative; /* Needed for pseudo-element positioning */
+    margin: 0; /* Remove default margin */
+    padding: 0; /* Remove default padding */
+}
+
+/* Track styling for range inputs */
+.option-row input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; /* Make the track thinner */
+    background: #ffffff; /* White color for the unfilled part */
+    border-radius: 2px; /* Slightly rounded corners */
+}
+
+.option-row input[type="range"]::-moz-range-track {
+    height: 4px; /* Make the track thinner */
+    background: #ffffff; /* White color for the unfilled part */
+    border-radius: 2px; /* Slightly rounded corners */
+}
+
+/* Thumb styling for range inputs */
+.option-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; /* Remove default styling */
+    appearance: none; /* Remove default styling */
+    width: 16px; /* Smaller thumb */
+    height: 16px;
+    background: #2cb9f4; /* Use your theme color for the thumb */
+    border-radius: 50%; /* Circular thumb */
+    cursor: pointer;
+    margin-top: -6px; /* Center the thumb vertically */
+    border: none; /* Ensure no border is applied */
+    position: relative; /* Needed for z-index */
+    z-index: 2; /* Ensure the thumb is above the pseudo-element */
+}
+
+.option-row input[type="range"]::-moz-range-thumb {
+    width: 16px; /* Smaller thumb */
+    height: 16px;
+    background: #2cb9f4; /* Use your theme color for the thumb */
+    border-radius: 50%; /* Circular thumb */
+    cursor: pointer;
+    border: none; /* Ensure no border is applied */
+    position: relative; /* Needed for z-index */
+    z-index: 2; /* Ensure the thumb is above the pseudo-element */
+}
+
+/* Pseudo-element for the colored track (blue part) */
+.option-row input[type="range"]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--range-percent, 50%); /* Dynamically set by JavaScript */
+    height: 4px; /* Match the track height */
+    background: #2cb9f4; /* Blue color for the filled part */
+    border-radius: 2px; /* Slightly rounded corners */
+    transform: translateY(-50%);
+    z-index: 1; /* Ensure it's below the thumb */
+}
+
+/* Ensure range input has no focus styling */
+.option-row input[type="range"]:focus {
+    outline: none; /* Remove outline on focus */
+    box-shadow: none; /* Remove box shadow on focus */
+}
+
+/* Style for select dropdowns only */
+.option-row select {
+    width: 60%; /* Adjust width for inputs */
+    padding: 0.5rem;
+    background: #333;
+    color: white;
+    border: 2px solid #2cb9f4; /* Keep border for dropdowns */
+    border-radius: 5px;
+    outline: none;
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+}
+
+/* Exclude range inputs from the modal input styling */
+.modal-content input:not([type="range"]) {
+    display: block;
+    margin: 0.5rem auto;
+    padding: 0.5rem;
+    font-family: 'Press Start 2P', cursive;
+    width: 90%;
+    background: #333;
+    color: white;
+    border: 2px solid #2cb9f4;
+    border-radius: 5px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Exclude range inputs from the modal input focus styling */
+.modal-content input:not([type="range"]):focus {
+    border-color: #2cb9f4; 
+    box-shadow: 0 0 10px rgba(44, 185, 244, 0.6); 
+}
+
+/* Wider modal for setTime.html */
+.set-time-page .modal-content {
+    width: 400px; /* Adjust the width as needed */
+    padding: 2rem;
+}
+
+/* Ensure range input has no focus styling */
+.option-row input[type="range"]:focus {
+    outline: none; /* Remove outline on focus */
+    box-shadow: none; /* Remove box shadow on focus */
+}
+
+
+
+/* Progress Bar Fix */
+.progress-container {
+    width: 80%;
+    max-width: 800px;
+    margin: 1.5rem auto;
+    position: relative;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background-color: #333;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 2px solid #666;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.progress {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #2cb9f4, #1a8bbf);
+    transition: width 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Pixelated Wave Animation */
+.progress::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 4px,
+        rgba(255, 255, 255, 0.1) 4px,
+        rgba(255, 255, 255, 0.1) 8px
+    );
+    opacity: 0.5;
+    animation: wave 2s infinite linear;
+}
+
+@keyframes wave {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Focus Controls */
+#focus-controls {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2rem;
+    width: 100%;
+}
+
+#focus-controls button {
+    padding: 0.8rem 1.5rem;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.2rem;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: color 0.3s, transform 0.3s;
+    text-shadow: 2px 2px 0px black;
+}
+
+#focus-controls button:hover {
+    color: #2cb9f4;
+    transform: scale(1.05);
+}
+
+/* Focus display color instead of pulsing animation */
+.focus-display.active {
+    color: #2cb9f4;
 }
