@@ -1,6 +1,237 @@
 # Focus Dungeon
 
+## Description
 
+**Focus Dungeon** is a productivity app designed to help users stay focused and motivated by gamifying their work sessions. Inspired by indie RPG games, the app transforms your focus time into an adventurous quest where you earn experience points (XP), level up, and unlock achievements. The app combines the thrill of gaming with the discipline of productivity, making it easier to stay on task and achieve your goals.
+
+### Purpose
+The purpose of Focus Dungeon is to make productivity fun and engaging. By turning work sessions into a game, users are motivated to stay focused, complete tasks, and track their progress over time. The app is perfect for students, professionals, or anyone who wants to improve their focus and productivity.
+
+### Theme and Inspiration
+The app is heavily inspired by **indie RPG games** and retro dungeon crawlers. The design, sound effects, and visuals are crafted to give users the feeling of embarking on an epic quest. The leveling system, achievements, and focus streaks are all designed to mimic the progression systems found in RPGs, making productivity feel like an adventure.
+
+---
+
+## Features
+
+### Current Features
+1. **Focus Timer**:
+   - Set a timer for your focus session.
+   - Pause, reset, or finish early.
+   - Track your focus time in hours, minutes, and seconds.
+
+2. **XP and Leveling System**:
+   - Earn XP for completing focus sessions.
+   - Level up as you accumulate XP.
+   - Exponential XP growth for higher levels, making progression more challenging.
+
+3. **Achievements**:
+   - Unlock achievements for completing milestones (e.g., first focus session, 3-day streak, 1 hour of focus time).
+   - Achievement notifications with sound effects and visual feedback.
+
+4. **Focus Streaks**:
+   - Track consecutive days of completing focus sessions.
+   - Streaks reset if you miss a day.
+
+5. **Daily Goal Tracking**:
+   - Set a daily focus goal (e.g., 25 minutes).
+   - Track your progress toward the goal with a progress bar.
+
+6. **Stats Panel**:
+   - View your total focus time, sessions completed, longest streak, and daily goal progress.
+   - Level progress bar to track your progress toward the next level.
+
+7. **Celebration Modal**:
+   - Celebrate completing a focus session with a modal that shows XP earned, focus time, and level progress.
+   - Custom messages based on completion percentage.
+
+8. **Sound Effects and Music**:
+   - Background music and sound effects to enhance the gaming experience.
+   - Victory sounds for completing sessions and unlocking achievements.
+
+9. **User Data Persistence**:
+   - Save user data (XP, level, streak, achievements) to `localStorage`.
+   - Load user data on app initialization.
+
+---
+
+### Usage
+
+1.  **Set a Timer**:
+
+    -   Use the arrows to adjust the timer.
+
+    -   Click "START FOCUS MODE" to begin your focus session.
+
+2.  **Track Progress**:
+
+    -   View your focus time, XP, and level progress in real-time.
+
+    -   Check your stats in the "Adventurer's Log" (stats panel).
+
+3.  **Celebrate**:
+
+    -   After completing a session, a celebration modal will show your XP earned and level progress.
+
+* * * * *
+
+Roadmap (To-Do List)
+--------------------
+
+### Current Features to Improve
+
+-  **Responsive Design**:
+
+    - Works on both desktop and mobile devices.
+
+    - Adjusts layout for smaller screens.
+
+
+-   **User Authentication**:
+
+    -   Integrate the existing user database for login/signup functionality. (DONE)
+
+    -   Sync user data (XP, level, achievements) with the database.
+
+-   **Unlock Achievements**:
+
+    -   Complete focus sessions to unlock achievements. (IN PROGRESS)
+
+    -   View unlocked achievements in the stats panel. 
+
+-   **Leaderboard**:
+
+    -   Add a **world leaderboard** to compare progress with all users.
+
+    -   Add a **friends leaderboard** to compare progress with friends.
+
+-   **Friend System**:
+
+    -   Add **friend requests** and a friends list.
+
+    -   Allow users to send and accept friend requests.
+
+-   **Customizable Themes**:
+
+    -   Allow users to choose different themes (e.g., forest, dungeon, space).
+
+-   **Achievement System**:
+
+    -   Improve the achievement system to include more milestones and rewards.
+
+    -   Add a dedicated achievements page in the stats panel.
+
+-   **Database Integration**:
+
+    -   Add a new table for levels, XP, total focus time, and achievements.
+
+    -   Sync user progress with the database instead of `localStorage`.
+
+### New Features to Add
+
+-   **Quests**:
+
+    -   Add daily or weekly quests with special rewards.
+
+-   **Power-Ups**:
+
+    -   Introduce power-ups that users can unlock to enhance their focus sessions (e.g., double XP for 30 minutes).
+
+-   **Multiplayer Mode**:
+
+    -   Allow users to team up with friends and complete focus sessions together.
+
+
+* * * * *
+
+Backend Tasks
+-------------
+
+### Database Updates
+
+-   **Add New Tables**:
+
+    -   Create a table for `user_stats` to store:
+
+        -   `user_id` (foreign key to users table)
+
+        -   `level`
+
+        -   `xp`
+
+        -   `total_focus_time`
+
+        -   `longest_streak`
+
+        -   `achievements` (store as JSON or separate table)
+
+    -   Create a table for `friends` to store:
+
+        -   `user_id`
+
+        -   `friend_id`
+
+        -   `status` (pending, accepted)
+
+-   **Sync Data**:
+
+    -   Sync user progress (XP, level, achievements) with the database after each session.
+
+    -   Load user data from the database on app initialization.
+
+### API Endpoints
+
+-   **User Stats**:
+
+    -   `GET /api/user/stats` - Fetch user stats (XP, level, achievements).
+
+    -   `POST /api/user/stats` - Update user stats after a session.
+
+-   **Leaderboard**:
+
+    -   `GET /api/leaderboard/world` - Fetch world leaderboard.
+
+    -   `GET /api/leaderboard/friends` - Fetch friends leaderboard.
+
+-   **Friend System**:
+
+    -   `POST /api/friends/request` - Send a friend request.
+
+    -   `POST /api/friends/accept` - Accept a friend request.
+
+    -   `GET /api/friends/list` - Fetch the user's friends list.
+
+* * * * *
+
+Frontend Tasks
+--------------
+
+### Files to Update
+
+-   **`celebrationModal.js`**:
+
+    -   Add logic to sync user data with the database after each session.
+
+    -   Update the celebration modal to show leaderboard rankings.
+
+-   **`userStats.js`**:
+
+    -   Add a new section for achievements in the stats panel.
+
+    -   Add a friends list and leaderboard UI.
+
+-   **`setTime.js`**:
+
+    -   Add logic to fetch and display leaderboard data.
+
+    -   Add logic to handle friend requests and friends list.
+
+-   **`setTime.html`**:
+
+    -   Add new UI elements for leaderboards, friends list, and achievements.
+
+
+--------------
 
 ## Getting started
 
