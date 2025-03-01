@@ -3,65 +3,56 @@
 // Global sound volume setting
 window.soundVolume = 0.5; // Default sound effects volume
 
-// Function to toggle background music
+// Global variable to store the current music volume
+let musicVolume = 0.05;
+let soundVolume = 0.5;
+
+// Toggle music play/pause
 export function toggleMusic() {
     const audio = document.getElementById('background-music');
-    const toggleIcon = document.querySelector('.music-toggle');
+    const musicToggle = document.querySelector('.music-toggle');
 
     if (audio.paused) {
         audio.play();
-        toggleIcon.textContent = "⏸";
+        musicToggle.textContent = '⏸';
     } else {
         audio.pause();
-        toggleIcon.textContent = "►";
+        musicToggle.textContent = '▶';
     }
 }
 
-// Function to set the volume of the background music
+// Set music volume
 export function setVolume(volume) {
     const audio = document.getElementById('background-music');
-    if (audio) {
-        audio.volume = volume; // Volume should be between 0 (silent) and 1 (full volume)
-    } else {
-        console.error("Background music audio element not found.");
-    }
+    audio.volume = volume;
+    musicVolume = volume;
 }
 
-// Function to set the volume of sound effects
+// Set sound effect volume
 export function setSoundVolume(volume) {
-    window.soundVolume = volume; // Update the global sound volume setting
+    soundVolume = volume;
 }
 
-// Function to play hover sound
-export function playHoverSound() {
-    const sound = new Audio('sounds/button.mp3'); // Path to your hover sound file
-    sound.volume = window.soundVolume; // Use the global sound volume setting
-    sound.currentTime = 0; // Reset sound to the start
-    sound.play().catch(error => {
-        console.log("Error playing sound:", error);
-    });
-}
-
-// Add hover sound to menu links and modal buttons
-export function setupHoverSounds() {
-    // Menu links
-    const menuLinks = document.querySelectorAll('.menu a');
-    menuLinks.forEach(link => {
-        link.addEventListener('mouseenter', playHoverSound);
-    });
-
-    // Modal buttons
-    const modalButtons = document.querySelectorAll('.modal-content button, .tabs button, .close');
-    modalButtons.forEach(button => {
-        button.addEventListener('mouseenter', playHoverSound);
-    });
-}
-
-// Function to play arrow sound
+// Play arrow sound
 export function playArrowSound() {
-    const sound = new Audio('sounds/arrow.mp3'); // Path to your arrow sound file
-    sound.volume = window.soundVolume; // Use the global sound volume setting
-    sound.currentTime = 0; // Reset sound to the start
+    playSound('sounds/arrow.mp3');
+}
+
+// Setup hover sounds on buttons
+export function setupHoverSounds() {
+    const buttons = document.querySelectorAll('button, .arrow, .modal-option');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', () => {
+            playSound('sounds/button.mp3');
+        });
+    });
+}
+
+// Play a sound effect
+export function playSound(soundPath) {
+    const sound = new Audio(soundPath);
+    sound.volume = soundVolume;
+    sound.currentTime = 0;
     sound.play().catch(error => {
         console.log("Error playing sound:", error);
     });

@@ -148,3 +148,18 @@
     outline: none; /* Remove outline on focus */
     box-shadow: none; /* Remove box shadow on focus */
 }
+
+/* Options Button Styling */
+.settings-button span {
+    color: white;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-shadow: 1px 1px 0px black;
+    transition: color 0.3s, transform 0.3s;
+}
+
+.settings-button span:hover {
+    color: #2cb9f4; /* Change to blue on hover */
+    transform: scale(1.1); /* Slightly enlarge on hover */
+}
