@@ -23,8 +23,3 @@
     color: #2cb9f4;
     transform: scale(1.05);
 }
-
-/* Focus display color instead of pulsing animation */
-.focus-display.active {
-    color: #2cb9f4;
-}
