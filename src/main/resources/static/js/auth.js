@@ -1,4 +1,4 @@
-import { updateUI } from './utils.js';
+import {fetchUserStats, updateUI,fetchUserIdAndStore} from './utils.js';
 
 // Function to switch between login and signup tabs
 export function switchTab(tab) {
@@ -66,13 +66,12 @@ export async function registerUser(username, email, password) {
     }
 }
 
-
 export async function loginUser() {
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
 
     if (!username || !password) {
-        alert("Please enter both username and password.");
+        alert("❌ Please enter both username and password.");
         return;
     }
 
@@ -83,25 +82,38 @@ export async function loginUser() {
             body: JSON.stringify({ username, password })
         });
 
-        const result = await response.text();
+        const result = await response.json(); // ✅ Opraveno: Správné parsování JSON odpovědi
 
         if (response.ok) {
-            alert("Login successful!");
+            alert("✅ Login successful!");
+
+            // ✅ Uložení tokenu do localStorage
             localStorage.setItem("isLoggedIn", "true");
             localStorage.setItem("username", username);
+            localStorage.setItem("token", result.token); // ✅ Oprava: Uložení tokenu
+
+            // ✅ Správně čekáme na získání userId, než se načtou statistiky
+            await fetchUserIdAndStore();
+
+            // ✅ Teprve teď načteme statistiky, protože userId už je v localStorage
+            await fetchUserStats();
+
+            // ✅ Zavření modalu a aktualizace UI
             closeModal("auth");
             updateUI();
 
-            // Debugging: Log the username to the console
-            console.log("Logged in as:", username);
+            // Debugging: Log the token to the console
+            console.log("✅ Logged in as:", username);
+            console.log("✅ Received token:", result.token);
         } else {
-            alert("Login failed: " + result);
+            alert("❌ Login failed: " + result.message);
         }
     } catch (error) {
-        console.error("Error:", error);
-        alert("Error connecting to server.");
+        console.error("❌ Error:", error);
+        alert("❌ Error connecting to server.");
     }
 }
+
 
 // Helper function to validate email
 export function validateEmail(email) {

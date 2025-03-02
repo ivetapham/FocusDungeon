@@ -1,5 +1,7 @@
 import { playSound } from './music.js';
 import { resetTimer } from './timerLogic.js';
+import { updateUserStats } from './utils.js';
+ // ⬅ Import API pro ukládání do DB
 
 // Mock user data (would be stored/loaded in a real app)
 export let userData = {
@@ -12,40 +14,54 @@ export let userData = {
 
 // Show the celebration modal with XP reward
 export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent, isComplete) {
-    // Calculate the actual XP earned based on completion percentage
-    // This ensures seconds are counted, not just minutes
+    // Výpočet XP na základě procentuálního dokončení
     const adjustedXP = Math.floor(xpEarned * (completionPercent / 100));
-    
-    // Update the modal content
+
+    // Aktualizace modálního okna
     document.getElementById('xp-earned').textContent = adjustedXP;
-    
-    // Format time
+
+    // Formátování času
     const hours = Math.floor(timeInSeconds / 3600);
     const minutes = Math.floor((timeInSeconds % 3600) / 60);
     const seconds = timeInSeconds % 60;
-    document.getElementById('focus-time-stat').textContent = 
+    document.getElementById('focus-time-stat').textContent =
         `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    
-    // Set completion percentage
+
+    // Nastavení dokončovacího procenta
     document.getElementById('completion-percent').textContent = `${completionPercent}%`;
-    
-    // Update user data with the adjusted XP
-    updateUserData(adjustedXP);
-    
-    // Set current level info
+
+    // **Aktualizace uživatelských statistik**
+    userData.xp += adjustedXP;
+    userData.totalFocusTime += timeInSeconds;
+
+    // **Kontrola, zda se uživatel posunul na další level**
+    while (userData.xp >= userData.xpToNextLevel) {
+        userData.level++;
+        userData.xpToNextLevel = calculateXPForNextLevel(userData.level);
+    }
+
+    // **Aktualizace streaku**
+    updateStreak();
+
+    // **Uložení do localStorage**
+    saveUserData();
+
+    // **Odeslání aktualizovaných statistik na backend**
+    updateUserStats(userData.xp, userData.level, userData.totalFocusTime, userData.streak);
+
+    // Nastavení informací o levelu v UI
     document.getElementById('current-level').textContent = userData.level;
     document.getElementById('next-level').textContent = userData.level + 1;
     document.getElementById('focus-streak').textContent = userData.streak;
-    
-    // Set XP progress
+
+    // Nastavení XP progress baru
     document.getElementById('current-xp').textContent = userData.xp;
     document.getElementById('xp-to-next-level').textContent = userData.xpToNextLevel;
-    
-    // Calculate and set level progress bar
-    const levelProgress = ((userData.xp - getLevelMinXP(userData.level)) / 
-                          (userData.xpToNextLevel - getLevelMinXP(userData.level))) * 100;
-    
-    // Set a custom message based on completion
+
+    const levelProgress = ((userData.xp - getLevelMinXP(userData.level)) /
+        (userData.xpToNextLevel - getLevelMinXP(userData.level))) * 100;
+
+    // Nastavení zprávy v modal okně
     const messageElement = document.getElementById('celebration-message');
     if (isComplete) {
         messageElement.textContent = "Congratulations, brave adventurer! You've completed your focus quest!";
@@ -58,18 +74,18 @@ export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent,
             messageElement.textContent = "Impressive focus! You were so close to completing the quest!";
         }
     }
-    
-    // Show the modal
+
+    // Zobrazení modal okna
     document.getElementById('celebration-modal').classList.remove('hidden');
-    
-    // Play celebration sound
+
+    // **Spuštění zvuku podle úspěchu**
     if (isComplete) {
         playSound('sounds/victory.mp3');
     } else {
         playSound('sounds/partial-complete.mp3');
     }
-    
-    // Animate the level progress bar
+
+    // **Animace progress baru**
     setTimeout(() => {
         document.getElementById('level-progress-bar').style.width = `${levelProgress}%`;
     }, 300);
@@ -86,19 +102,20 @@ export function hideCelebrationModal() {
 function updateUserData(xpEarned) {
     // Add XP
     userData.xp += xpEarned;
-    
+
     // Check for level up
     while (userData.xp >= userData.xpToNextLevel) {
         userData.level++;
         userData.xpToNextLevel = calculateXPForNextLevel(userData.level);
     }
-    
+
     // Update streak based on date (check if it's a new day)
     updateStreak();
-    
+
     // Save user data (in a real app)
     saveUserData();
 }
+
 
 // Check if it's a new day to update streak
 function updateStreak() {

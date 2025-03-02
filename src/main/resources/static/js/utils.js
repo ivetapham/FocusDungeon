@@ -26,3 +26,75 @@ export function updateUI() {
         }
     }
 }
+//Moc nevím kam to dát tak si to pak dej kam myslíš :)) - Iveta:TODO
+export async function fetchUserStats() {
+    const userId = localStorage.getItem("userId");
+
+    try {
+        const response = await fetch(`http://localhost:8080/api/user/stats/${userId}`);
+        if (!response.ok) throw new Error("Failed to fetch user stats");
+
+        const userStats = await response.json();
+        localStorage.setItem("userStats", JSON.stringify(userStats)); // Uložení do localStorage
+        console.log("User stats loaded:", userStats);
+    } catch (error) {
+        console.error("Error fetching user stats:", error);
+    }
+}
+export async function updateUserStats(xp, level, totalFocusTime, longestStreak) {
+    const userId = localStorage.getItem("userId");
+    const token = localStorage.getItem("token"); // ✅ Opravený název klíče
+
+    if (!token) {
+        console.error("Nelze aktualizovat statistiky - chybí token!");
+        return; // Přidáno return, aby se funkce zastavila
+    }
+
+    console.log("Odesílám data na backend...", { xp, level, totalFocusTime, longestStreak });
+
+    try {
+        const response = await fetch(`http://localhost:8080/api/user/stats/${userId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}` // ✅ Token se teď načítá správně
+            },
+            body: JSON.stringify({ xp, level, totalFocusTime, longestStreak }),
+        });
+
+        if (!response.ok) {
+            const errorMsg = await response.text();
+            throw new Error(`Chyba při aktualizaci statistik: ${errorMsg}`);
+        }
+
+        console.log("Statistika úspěšně aktualizována!", await response.json());
+
+        await fetchUserStats();
+    } catch (error) {
+        console.error("Chyba při odesílání statistik:", error);
+    }
+}
+export async function fetchUserIdAndStore() {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/me", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch user ID");
+
+        const userData = await response.json();
+        localStorage.setItem("userId", userData.id); // ✅ Uložíme ID
+        console.log("Uživatelské ID načteno:", userData.id);
+    } catch (error) {
+        console.error("Chyba při načítání ID uživatele:", error);
+    }
+}
+
+
+
