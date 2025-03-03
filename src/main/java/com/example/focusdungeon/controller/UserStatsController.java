@@ -19,14 +19,14 @@ public class UserStatsController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<?> getUserStats(@PathVariable Long userId) {
+    public ResponseEntity<?> getUserStats(@PathVariable int userId) {
         Optional<UserStats> stats = userStatsService.getUserStats(userId);
         return stats.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{userId}")
-    public ResponseEntity<?> updateUserStats(@PathVariable Long userId, @RequestBody UserStats newStats, Principal principal) {
+    public ResponseEntity<?> updateUserStats(@PathVariable int userId, @RequestBody UserStats newStats, Principal principal) {
         try {
             UserStats updatedStats = userStatsService.updateUserStats(userId, newStats);
             return ResponseEntity.ok(updatedStats);

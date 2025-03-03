@@ -14,16 +14,16 @@ import java.util.Map;
 public class UserStats {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; // ID je současně FK na tabulku users
 
     @OneToOne
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @MapsId  // ID je převzato z User
+    @JoinColumn(name = "user_id")  // FK propojení s users.id
     private User user;
 
     private int level;
     private int xp;
-    private long totalFocusTime;  // uložíme v sekundách
+    private long totalFocusTime;
     private int longestStreak;
-    // Ukládáme jako JSON řetězec
 }
+

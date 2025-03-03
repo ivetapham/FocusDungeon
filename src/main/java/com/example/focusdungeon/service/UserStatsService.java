@@ -18,7 +18,7 @@ public class UserStatsService {
         this.userRepository = userRepository;
     }
 
-    public UserStats updateUserStats(Long userId, UserStats newStats) {
+    public UserStats updateUserStats(int userId, UserStats newStats) {
         // ✅ Najdeme uživatele
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("❌ Uživatel nebyl nalezen!"));
@@ -44,7 +44,7 @@ public class UserStatsService {
 
         return userStatsRepository.save(stats);
     }
-    public Optional<UserStats> getUserStats(Long userId) {
+    public Optional<UserStats> getUserStats(int userId) {
         return userStatsRepository.findByUserId(userId);
     }
 
