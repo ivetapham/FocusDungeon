@@ -1,4 +1,5 @@
 import {fetchUserStats, updateUI,fetchUserIdAndStore} from './utils.js';
+import { resetUserStats } from "./celebrationModal.js";
 
 // Function to switch between login and signup tabs
 export function switchTab(tab) {
@@ -35,6 +36,7 @@ export function openModal(modalType) {
         console.error('Modal not found:', modalType);
     }
 }
+
 
 
 export async function registerUser(username, email, password) {
@@ -112,6 +114,27 @@ export async function loginUser() {
         console.error("❌ Error:", error);
         alert("❌ Error connecting to server.");
     }
+}
+export function logoutUser() {
+    console.log("🚪 Logging out...");
+
+    // ✅ Odstranění všech dat ze session/localStorage
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("username");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userStats"); // ❗ Přidejte odstranění userStats, pokud se ukládají
+    localStorage.removeItem("focusDungeonUserData");
+    localStorage.clear(); // ❗ Pro jistotu odstraníme VŠECHNO
+
+    // ✅ Zkontrolujte, zda se localStorage opravdu vyprázdnilo
+    console.log("📦 localStorage after logout:", localStorage);
+
+    // ✅ Aktualizace UI
+    updateUI();
+
+    // ✅ Přesměrování na hlavní stránku
+    window.location.href = "index.html";
 }
 
 

@@ -11,7 +11,20 @@ export let userData = {
     xpToNextLevel: 500,
     lastCompletionDate: null
 };
+export function resetUserStats() {
+    console.log("🔄 Resetování uživatelských statistik...");
 
+    Object.assign(userData, {
+        xp: 0,
+        level: 1,
+        streak: 0,
+        xpToNextLevel: 500,
+        lastCompletionDate: null,
+        totalFocusTime: 0
+    });
+
+    console.log("✅ Uživatelské statistiky resetovány.");
+}
 // Show the celebration modal with XP reward
 export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent, isComplete) {
     // Výpočet XP na základě procentuálního dokončení

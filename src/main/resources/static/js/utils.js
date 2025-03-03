@@ -30,17 +30,45 @@ export function updateUI() {
 export async function fetchUserStats() {
     const userId = localStorage.getItem("userId");
 
+    if (!userId) {
+        console.error("❌ Nelze načíst statistiky – userId není v localStorage!");
+        return;
+    }
+
     try {
         const response = await fetch(`http://localhost:8080/api/user/stats/${userId}`);
-        if (!response.ok) throw new Error("Failed to fetch user stats");
+        if (!response.ok) throw new Error("❌ Chyba při načítání uživatelských statistik!");
 
         const userStats = await response.json();
-        localStorage.setItem("userStats", JSON.stringify(userStats)); // Uložení do localStorage
-        console.log("User stats loaded:", userStats);
+
+        console.log("📡 Data přijatá z API:", userStats);
+
+        // ✅ Uložení kompletních statistik
+        localStorage.setItem("userStats", JSON.stringify(userStats));
+
+        // ✅ Přetvoření dat pro focusDungeonUserData
+        const focusDungeonData = {
+            xp: userStats.xp,
+            level: userStats.level,
+            streak: userStats.longestStreak,
+            xpNextLevel: 500, // Můžeš přidat dynamický výpočet
+            lastCompletionDate: new Date().toISOString().split("T")[0], // Aktuální datum
+            totalFocusTime: userStats.totalFocusTime || 0
+        };
+
+        // ✅ Uložení dat pro Focus Dungeon
+        localStorage.setItem("focusDungeonUserData", JSON.stringify(focusDungeonData));
+
+        console.log("📦 Uložené userStats v localStorage:", localStorage.getItem("userStats"));
+        console.log("🏰 Uložené focusDungeonUserData v localStorage:", localStorage.getItem("focusDungeonUserData"));
+
     } catch (error) {
-        console.error("Error fetching user stats:", error);
+        console.error("❌ Error fetching user stats:", error);
     }
 }
+
+
+
 export async function updateUserStats(xp, level, totalFocusTime, longestStreak) {
     const userId = localStorage.getItem("userId");
     const token = localStorage.getItem("token"); // ✅ Opravený název klíče
@@ -94,7 +122,12 @@ export async function fetchUserIdAndStore() {
     } catch (error) {
         console.error("Chyba při načítání ID uživatele:", error);
     }
+
 }
+
+
+
+
 
 
 

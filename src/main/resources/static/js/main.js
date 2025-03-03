@@ -1,4 +1,4 @@
-import { switchTab, closeModal, openModal, loginUser, registerUser, validateEmail } from './auth.js';
+import {switchTab, closeModal, openModal, loginUser, registerUser, validateEmail, logoutUser} from './auth.js';
 import { createTitleParticles, createBackgroundParticles } from './particles.js';
 import { toggleMusic, setupHoverSounds, setVolume } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
@@ -60,6 +60,7 @@ document.getElementById('logoutButton').addEventListener('click', () => {
     document.getElementById('profileButton').classList.add('hidden');
     document.getElementById('logoutButton').classList.add('hidden');
     document.getElementById('usernameDisplay').textContent = '';
+    logoutUser();
     alert('You have been logged out.');
 });
 
