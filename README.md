@@ -123,9 +123,8 @@ Roadmap (To-Do List)
 
 -   **Database Integration**:
 
-    -   Add a new table for levels, XP, total focus time, and achievements.
-
-    -   Sync user progress with the database instead of `localStorage`.
+    - Sync user progress with the database instead of `localStorage`.
+    - Odjebkat lvl z db a pridat logiku na pocitani levelu do backendu
 
 ### New Features to Add
 
