@@ -76,6 +76,7 @@ The app is heavily inspired by **indie RPG games** and retro dungeon crawlers. T
 * * * * *
 
 Roadmap (To-Do List)
+https://trello.com/b/EEZOQutF/focusdungeon
 --------------------
 
 ### Current Features to Improve
