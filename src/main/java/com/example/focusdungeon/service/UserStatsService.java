@@ -6,7 +6,9 @@ import com.example.focusdungeon.repository.UserRepository;
 import com.example.focusdungeon.repository.UserStatsRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class UserStatsService {
@@ -48,5 +50,11 @@ public class UserStatsService {
         return userStatsRepository.findByUserId(userId);
     }
 
+    public List<UserStats> getAllUsersSortedByXp() {
+        return userStatsRepository.findAll()
+                .stream()
+                .sorted((u1, u2) -> Integer.compare(u2.getXp(), u1.getXp()))
+                .collect(Collectors.toList());
+    }
 }
 
