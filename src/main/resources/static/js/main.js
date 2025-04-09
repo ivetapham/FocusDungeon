@@ -2,6 +2,12 @@ import {switchTab, closeModal, openModal, loginUser, registerUser, validateEmail
 import { createTitleParticles, createBackgroundParticles } from './particles.js';
 import { toggleMusic, setupHoverSounds, setVolume } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
+import { setupLeaderboardModal } from './leaderboard.js';
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupLeaderboardModal();
+});
 
 // Initialize particles
 createTitleParticles();
