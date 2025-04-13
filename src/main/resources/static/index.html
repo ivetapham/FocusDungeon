@@ -92,43 +92,95 @@
                     <div class="profile-stats">
                         <span><i class="stat-icon">👑</i> <span id="profileRank">-</span></span>
                         <span><i class="stat-icon">📧</i> <span id="profileEmail">-</span></span>
+                        <span><i class="stat-icon">📅</i> <span id="joinDate">-</span></span>
                     </div>
                 </div>
             </div>
 
-            <div class="xp-bar-container">
-                <div class="xp-bar-label">
-                    <span>XP: <span id="currentXP">0</span>/<span id="nextLevelXP">100</span></span>
-                    <span>Level <span id="currentLevel">1</span></span>
+            <!-- Profile Tabs -->
+            <div class="profile-tabs">
+                <button class="profile-tab active" data-tab="stats">STATS</button>
+                <button class="profile-tab" data-tab="friends">FRIENDS</button>
+                <button class="profile-tab" data-tab="bio">BIO</button>
+            </div>
+
+            <!-- Stats Tab -->
+            <div class="profile-tab-content active" id="stats-tab">
+                <div class="xp-bar-container">
+                    <div class="xp-bar-label">
+                        <span>XP: <span id="currentXP">0</span>/<span id="nextLevelXP">100</span></span>
+                        <span>Level <span id="currentLevel">1</span></span>
+                    </div>
+                    <div class="xp-bar">
+                        <div class="xp-progress" id="xpProgress"></div>
+                    </div>
                 </div>
-                <div class="xp-bar">
-                    <div class="xp-progress" id="xpProgress"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalSessions">0</div>
+                        <div class="stat-label">SESSIONS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTime">0h</div>
+                        <div class="stat-label">TOTAL TIME</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="currentStreak">0</div>
+                        <div class="stat-label">STREAK</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="longestStreak">0</div>
+                        <div class="stat-label">RECORD</div>
+                    </div>
+                </div>
+
+                <div class="achievements-section">
+                    <h3>ACHIEVEMENTS</h3>
+                    <div class="achievements-grid" id="achievementsContainer">
+                        <div class="achievement-placeholder">More achievements coming soon!</div>
+                    </div>
                 </div>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="totalSessions">0</div>
-                    <div class="stat-label">SESSIONS</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="totalTime">0h</div>
-                    <div class="stat-label">TOTAL TIME</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="currentStreak">0</div>
-                    <div class="stat-label">STREAK</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="longestStreak">0</div>
-                    <div class="stat-label">RECORD</div>
+            <!-- Friends Tab -->
+            <div class="profile-tab-content" id="friends-tab">
+                <div class="friends-grid" id="friendsContainer">
+                    <!-- Friends will be loaded here -->
+                    <div class="friend-card">
+                        <img src="images/profile.jpg" alt="Friend" class="friend-avatar">
+                        <h4 class="friend-name">Player1</h4>
+                        <div class="friend-level">Lvl. 5</div>
+                    </div>
+                    <div class="friend-card">
+                        <img src="images/profile.jpg" alt="Friend" class="friend-avatar">
+                        <h4 class="friend-name">Player2</h4>
+                        <div class="friend-level">Lvl. 3</div>
+                    </div>
+                    <div class="friend-card">
+                        <img src="images/profile.jpg" alt="Friend" class="friend-avatar">
+                        <h4 class="friend-name">Player3</h4>
+                        <div class="friend-level">Lvl. 7</div>
+                    </div>
+                    <div class="friend-placeholder">
+                        Add friends to see them here!
+                    </div>
                 </div>
             </div>
 
-            <div class="achievements-section">
-                <h3>ACHIEVEMENTS</h3>
-                <div class="achievements-grid" id="achievementsContainer">
-                    <div class="achievement-placeholder">More achievements coming soon!</div>
+            <!-- Bio Tab -->
+            <div class="profile-tab-content" id="bio-tab">
+                <div class="bio-section">
+                    <h3>PLAYER BIO</h3>
+                    <div class="bio-content" id="bioContent">
+                        This user hasn't written a bio yet.
+                    </div>
+                    <textarea class="bio-edit hidden" id="bioEdit" maxlength="200"></textarea>
+                    <div class="bio-actions">
+                        <button class="btn-edit" id="editBioBtn">EDIT</button>
+                        <button class="btn-save hidden" id="saveBioBtn">SAVE</button>
+                        <button class="btn-cancel hidden" id="cancelBioBtn">CANCEL</button>
+                    </div>
                 </div>
             </div>
         </div>
