@@ -4,41 +4,41 @@ import com.example.focusdungeon.model.Friendship;
 import com.example.focusdungeon.model.User;
 import com.example.focusdungeon.service.FriendshipService;
 import com.example.focusdungeon.service.UserService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/friends")
 public class FriendshipController {
-
     private final FriendshipService friendshipService;
-    private final UserService userService;
+    private UserService userService;
 
-    public FriendshipController(FriendshipService friendshipService, UserService userService) {
+    public FriendshipController(FriendshipService friendshipService) {
         this.friendshipService = friendshipService;
-        this.userService = userService;
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<?> sendFriendRequest(@RequestParam String username, @RequestParam String friendUsername) {
-        Optional<User> user = userService.findUserByUsername(username);
-        Optional<User> friend = userService.findUserByUsername(friendUsername);
-
-        if (user.isPresent() && friend.isPresent()) {
-            Friendship friendship = friendshipService.sendFriendRequest(user.get(), friend.get());
-            return ResponseEntity.ok(friendship);
-        }
-
-        return ResponseEntity.badRequest().body("User not found.");
+    @PostMapping("/request")
+    public Friendship sendFriendRequest(@RequestParam Long friendId, Principal principal) {
+        Long userId = getUserIdFromPrincipal(principal);
+        return friendshipService.sendFriendRequest(userId, friendId);
     }
 
-    @GetMapping("/{username}")
-    public ResponseEntity<List<Friendship>> getFriends(@PathVariable String username) {
-        Optional<User> user = userService.findUserByUsername(username);
-        return user.map(value -> ResponseEntity.ok(friendshipService.getFriends(value)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @PostMapping("/accept")
+    public Friendship acceptFriendRequest(@RequestParam Long friendshipId) {
+        return friendshipService.acceptFriendRequest(friendshipId);
+    }
+    @GetMapping
+    public List<Friendship> getFriends(Principal principal) {
+        int userId = getUserIdFromPrincipal(principal).intValue();
+        User user = userService.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+        return friendshipService.getFriends(user);
+    }
+
+    private Long getUserIdFromPrincipal(Principal principal) {
+        // Replace with actual logic to fetch user ID from Principal
+        return 1L;
     }
 }
