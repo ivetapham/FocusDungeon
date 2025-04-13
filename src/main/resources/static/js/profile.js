@@ -1,6 +1,6 @@
 // profile.js
-import { openModal, closeModal } from './auth.js';
-import { fetchUserStats } from './utils.js';
+import { openModal, closeModal, showToast } from './auth.js';
+import { fetchUserStats, fetchFriendsList, sendFriendRequest, respondToFriendRequest } from './utils.js';
 
 // DOM Elements
 let profileModal;
@@ -21,9 +21,19 @@ let bioEdit;
 let editBioBtn;
 let saveBioBtn;
 let cancelBioBtn;
+let addFriendBtn;
+let friendRequestsBtn;
+let friendsContainer;
+let noFriendsPlaceholder;
+let requestsBadge;
+
+// State
+let friends = [];
+let pendingRequests = [];
 
 // Initialize profile modal elements
 export function initializeProfileModal() {
+    // Basic elements
     profileModal = document.getElementById('profileModal');
     profileUsername = document.getElementById('profileUsername');
     profileEmail = document.getElementById('profileEmail');
@@ -37,32 +47,59 @@ export function initializeProfileModal() {
     currentStreak = document.getElementById('currentStreak');
     longestStreak = document.getElementById('longestStreak');
     joinDate = document.getElementById('joinDate');
+    
+    // Bio elements
     bioContent = document.getElementById('bioContent');
     bioEdit = document.getElementById('bioEdit');
     editBioBtn = document.getElementById('editBioBtn');
     saveBioBtn = document.getElementById('saveBioBtn');
     cancelBioBtn = document.getElementById('cancelBioBtn');
+    
+    // Friends elements
+    addFriendBtn = document.getElementById('addFriendBtn');
+    friendRequestsBtn = document.getElementById('friendRequestsBtn');
+    friendsContainer = document.getElementById('friendsContainer');
+    noFriendsPlaceholder = document.querySelector('.no-friends');
+    requestsBadge = friendRequestsBtn.querySelector('.badge');
 
-    // Close button event listener
+    // Close button
     const closeButton = profileModal.querySelector('.close');
     closeButton.addEventListener('click', () => closeModal('profile'));
 
     // Tab switching
+    setupTabNavigation();
+
+    // Bio editing
+    setupBioEditing();
+    
+    // Friends functionality
+    setupFriendsFunctionality();
+}
+
+function setupTabNavigation() {
     const tabs = document.querySelectorAll('.profile-tab');
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
-            // Remove active class from all tabs and content
+            // Update active tab
             tabs.forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.profile-tab-content').forEach(c => c.classList.remove('active'));
-            
-            // Add active class to clicked tab and corresponding content
             tab.classList.add('active');
+            
+            // Show corresponding content
             const tabId = tab.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.getElementById(`${tabId}-tab`).classList.add('active');
+            
+            // Load content if needed
+            if (tabId === 'friends') {
+                loadFriendsList();
+            } else if (tabId === 'achievements') {
+                loadAchievements();
+            }
         });
     });
+}
 
-    // Bio editing
+function setupBioEditing() {
     editBioBtn.addEventListener('click', () => {
         bioContent.classList.add('hidden');
         bioEdit.classList.remove('hidden');
@@ -70,52 +107,234 @@ export function initializeProfileModal() {
         saveBioBtn.classList.remove('hidden');
         cancelBioBtn.classList.remove('hidden');
         
-        // Load current bio into textarea
         bioEdit.value = bioContent.textContent.trim() === "This user hasn't written a bio yet." 
             ? "" 
             : bioContent.textContent;
+        bioEdit.focus();
     });
 
-    saveBioBtn.addEventListener('click', () => {
+    saveBioBtn.addEventListener('click', async () => {
         const newBio = bioEdit.value.trim();
-        bioContent.textContent = newBio || "This user hasn't written a bio yet.";
-        saveBioToStorage(newBio);
         
-        // Reset UI
-        bioContent.classList.remove('hidden');
-        bioEdit.classList.add('hidden');
-        editBioBtn.classList.remove('hidden');
-        saveBioBtn.classList.add('hidden');
-        cancelBioBtn.classList.add('hidden');
+        try {
+            // Save bio to server
+            await saveBioToServer(newBio);
+            
+            // Update UI
+            bioContent.textContent = newBio || "This user hasn't written a bio yet.";
+            resetBioEditingUI();
+            showToast('Bio updated successfully!');
+        } catch (error) {
+            console.error('Error saving bio:', error);
+            showToast('Failed to update bio. Please try again.');
+        }
     });
 
-    cancelBioBtn.addEventListener('click', () => {
-        bioContent.classList.remove('hidden');
-        bioEdit.classList.add('hidden');
-        editBioBtn.classList.remove('hidden');
-        saveBioBtn.classList.add('hidden');
-        cancelBioBtn.classList.add('hidden');
+    cancelBioBtn.addEventListener('click', resetBioEditingUI);
+}
+
+function resetBioEditingUI() {
+    bioContent.classList.remove('hidden');
+    bioEdit.classList.add('hidden');
+    editBioBtn.classList.remove('hidden');
+    saveBioBtn.classList.add('hidden');
+    cancelBioBtn.classList.add('hidden');
+}
+
+async function saveBioToServer(bio) {
+    const userId = localStorage.getItem('userId');
+    const token = localStorage.getItem('token');
+    
+    const response = await fetch(`http://localhost:8080/api/user/${userId}/bio`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ bio })
     });
+
+    if (!response.ok) {
+        throw new Error('Failed to save bio');
+    }
+
+    // Update local storage
+    localStorage.setItem('userBio', bio);
+}
+
+function setupFriendsFunctionality() {
+    addFriendBtn.addEventListener('click', openAddFriendModal);
+    friendRequestsBtn.addEventListener('click', openFriendRequestsModal);
+}
+
+async function loadFriendsList() {
+    try {
+        friends = await fetchFriendsList();
+        renderFriendsList();
+        updateFriendsListUI();
+    } catch (error) {
+        console.error('Error loading friends list:', error);
+        showToast('Failed to load friends list');
+    }
+}
+
+function renderFriendsList() {
+    friendsContainer.innerHTML = '';
+    
+    if (friends.length === 0) {
+        noFriendsPlaceholder.classList.remove('hidden');
+        return;
+    }
+    
+    friends.forEach(friend => {
+        const friendCard = document.createElement('div');
+        friendCard.className = 'friend-card';
+        friendCard.innerHTML = `
+            <img src="${friend.avatar || 'images/profile.jpg'}" alt="${friend.username}" class="friend-avatar">
+            <h4 class="friend-name">${friend.username}</h4>
+            <div class="friend-level">Lvl. ${friend.level || 1}</div>
+            <div class="friend-actions">
+                <button class="btn-message" data-userid="${friend.id}">MSG</button>
+                <button class="btn-remove" data-userid="${friend.id}">REMOVE</button>
+            </div>
+        `;
+        friendsContainer.appendChild(friendCard);
+    });
+    
+    // Add event listeners to action buttons
+    document.querySelectorAll('.btn-message').forEach(btn => {
+        btn.addEventListener('click', () => startChat(btn.dataset.userid));
+    });
+    
+    document.querySelectorAll('.btn-remove').forEach(btn => {
+        btn.addEventListener('click', () => removeFriend(btn.dataset.userid));
+    });
+}
+
+async function openAddFriendModal() {
+    // In a real implementation, this would open a modal with search functionality
+    const friendUsername = prompt('Enter your friend\'s username:');
+    if (!friendUsername) return;
+    
+    try {
+        await sendFriendRequest(friendUsername);
+        showToast(`Friend request sent to ${friendUsername}`);
+    } catch (error) {
+        console.error('Error sending friend request:', error);
+        showToast(error.message || 'Failed to send friend request');
+    }
+}
+
+async function openFriendRequestsModal() {
+    try {
+        // Fetch pending requests
+        pendingRequests = await fetchFriendRequests();
+        
+        // In a real implementation, this would open a modal showing requests
+        if (pendingRequests.length === 0) {
+            alert('You have no pending friend requests');
+            return;
+        }
+        
+        let requestsText = pendingRequests.map(req => 
+            `${req.fromUsername} (Level ${req.fromLevel})\n` +
+            `Accept: confirm("Accept friend request from ${req.fromUsername}?")`
+        ).join('\n\n');
+        
+        alert(`Pending Friend Requests:\n\n${requestsText}`);
+        
+        // Update badge
+        updateRequestsBadge();
+    } catch (error) {
+        console.error('Error loading friend requests:', error);
+        showToast('Failed to load friend requests');
+    }
+}
+
+async function fetchFriendRequests() {
+    const userId = localStorage.getItem('userId');
+    const token = localStorage.getItem('token');
+    
+    const response = await fetch(`http://localhost:8080/api/user/${userId}/friend-requests`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    
+    if (!response.ok) {
+        throw new Error('Failed to fetch friend requests');
+    }
+    
+    return await response.json();
+}
+
+async function removeFriend(friendId) {
+    if (!confirm('Are you sure you want to remove this friend?')) return;
+    
+    try {
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('token');
+        
+        const response = await fetch(`http://localhost:8080/api/user/${userId}/friends/${friendId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to remove friend');
+        }
+        
+        // Update friends list
+        friends = friends.filter(f => f.id !== friendId);
+        renderFriendsList();
+        updateFriendsListUI();
+        showToast('Friend removed successfully');
+    } catch (error) {
+        console.error('Error removing friend:', error);
+        showToast('Failed to remove friend');
+    }
+}
+
+function startChat(userId) {
+    // Implementation would open a chat interface
+    showToast(`Opening chat with user ${userId}`);
+}
+
+function updateFriendsListUI() {
+    noFriendsPlaceholder.classList.toggle('hidden', friends.length > 0);
+}
+
+function updateRequestsBadge() {
+    requestsBadge.textContent = pendingRequests.length;
+    requestsBadge.style.display = pendingRequests.length > 0 ? 'inline-block' : 'none';
 }
 
 // Open profile modal and load data
 export async function openProfileModal() {
     try {
-        // Fetch latest stats from server
-        await fetchUserStats();
+        // Load all necessary data
+        await Promise.all([
+            fetchUserStats(),
+            loadFriendsList(),
+            checkPendingRequests()
+        ]);
         
-        // Get data from localStorage
+        // Get data from storage
         const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');
         const username = localStorage.getItem('username');
         const email = localStorage.getItem('email') || 'Not provided';
         const joinDateStr = localStorage.getItem('joinDate') || new Date().toLocaleDateString();
         const bio = localStorage.getItem('userBio') || "This user hasn't written a bio yet.";
         
-        // Update modal content
+        // Update profile info
         profileUsername.textContent = username;
         profileEmail.textContent = email;
         joinDate.textContent = joinDateStr;
         bioContent.textContent = bio;
+        
+        // Update stats
         currentLevel.textContent = userStats.level || 1;
         levelBadge.textContent = userStats.level || 1;
         currentXP.textContent = userStats.xp || 0;
@@ -129,12 +348,17 @@ export async function openProfileModal() {
         openModal('profile');
     } catch (error) {
         console.error('Error opening profile modal:', error);
-        alert('Failed to load profile data. Please try again.');
+        showToast('Failed to load profile data');
     }
 }
 
-function saveBioToStorage(bio) {
-    localStorage.setItem('userBio', bio);
+async function checkPendingRequests() {
+    try {
+        pendingRequests = await fetchFriendRequests();
+        updateRequestsBadge();
+    } catch (error) {
+        console.error('Error checking friend requests:', error);
+    }
 }
 
 // Helper functions
