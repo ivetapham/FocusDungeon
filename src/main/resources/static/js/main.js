@@ -3,10 +3,12 @@ import { createTitleParticles, createBackgroundParticles } from './particles.js'
 import { toggleMusic, setupHoverSounds, setVolume } from './music.js';
 import { checkIfUserIsLoggedIn } from './utils.js';
 import { setupLeaderboardModal } from './leaderboard.js';
+import { initializeProfileModal, openProfileModal } from './profile.js';
 
 
 document.addEventListener('DOMContentLoaded', () => {
     setupLeaderboardModal();
+    initializeProfileModal();
 });
 
 // Initialize particles
@@ -126,4 +128,10 @@ document.getElementById('signupForm').addEventListener('submit', async function 
         console.log('Signup failed:', error.message);
         alert(error.message);
     }
+});
+
+// Profile button click
+document.getElementById('profileButton').addEventListener('click', (event) => {
+    event.preventDefault();
+    openProfileModal();
 });

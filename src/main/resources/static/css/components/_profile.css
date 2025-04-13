@@ -1,0 +1,165 @@
+/* Profile Modal Specific Styles */
+.profile-content {
+    width: 90%;
+    max-width: 600px;
+    padding: 1.5rem 2rem;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #2cb9f4;
+}
+
+.avatar-container {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.profile-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #2cb9f4;
+    background-color: #333;
+}
+
+.level-badge {
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    background: #2cb9f4;
+    color: #1a1a1a;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    border: 2px solid #1a1a1a;
+}
+
+.profile-info h3 {
+    color: #2cb9f4;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+    text-shadow: 1px 1px 0px black;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #ccc;
+}
+
+.stat-icon {
+    margin-right: 0.3rem;
+}
+
+/* XP Bar */
+.xp-bar-container {
+    margin: 1.5rem 0;
+}
+
+.xp-bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: #ccc;
+}
+
+.xp-bar {
+    height: 20px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #2cb9f4;
+}
+
+.xp-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #2cb9f4, #1a8bbf);
+    width: 0%;
+    transition: width 0.5s ease;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.stat-card {
+    background: rgba(44, 185, 244, 0.1);
+    border: 1px solid #2cb9f4;
+    border-radius: 5px;
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #2cb9f4;
+    margin-bottom: 0.3rem;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: #ccc;
+}
+
+/* Achievements Section */
+.achievements-section {
+    margin-top: 2rem;
+    border-top: 2px solid #2cb9f4;
+    padding-top: 1rem;
+}
+
+.achievements-section h3 {
+    color: #2cb9f4;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 1rem;
+}
+
+.achievement-placeholder {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #888;
+    font-size: 0.8rem;
+    padding: 1rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .profile-content {
+        padding: 1rem;
+    }
+}

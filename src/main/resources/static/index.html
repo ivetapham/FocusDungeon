@@ -74,6 +74,66 @@
         </div>
     </div>
 
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content profile-content">
+            <span class="close">&times;</span>
+
+            <h2>PLAYER PROFILE</h2>
+
+            <div class="profile-header">
+                <div class="avatar-container">
+                    <img src="images/profile.jpg" alt="Avatar" id="profileAvatar" class="profile-avatar">
+                    <div class="level-badge" id="levelBadge">1</div>
+                </div>
+                <div class="profile-info">
+                    <h3 id="profileUsername">Username</h3>
+                    <div class="profile-stats">
+                        <span><i class="stat-icon">👑</i> <span id="profileRank">-</span></span>
+                        <span><i class="stat-icon">📧</i> <span id="profileEmail">-</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xp-bar-container">
+                <div class="xp-bar-label">
+                    <span>XP: <span id="currentXP">0</span>/<span id="nextLevelXP">100</span></span>
+                    <span>Level <span id="currentLevel">1</span></span>
+                </div>
+                <div class="xp-bar">
+                    <div class="xp-progress" id="xpProgress"></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSessions">0</div>
+                    <div class="stat-label">SESSIONS</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTime">0h</div>
+                    <div class="stat-label">TOTAL TIME</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-label">STREAK</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="longestStreak">0</div>
+                    <div class="stat-label">RECORD</div>
+                </div>
+            </div>
+
+            <div class="achievements-section">
+                <h3>ACHIEVEMENTS</h3>
+                <div class="achievements-grid" id="achievementsContainer">
+                    <div class="achievement-placeholder">More achievements coming soon!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Leaderboard Modal -->
     <div id="leaderboard-modal" class="modal hidden">
         <div class="modal-overlay"></div>
