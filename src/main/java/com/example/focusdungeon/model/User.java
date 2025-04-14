@@ -28,6 +28,9 @@ public class User implements UserDetails {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(name = "bio", length = 500)
+    private String bio;
+
     // Implementace metod UserDetails
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -53,4 +56,5 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+
 }

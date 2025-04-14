@@ -27,7 +27,7 @@ public class SecurityConfig {
                                 "/js/**", "/images/**", "/sounds/**","/css/**", "/setTime.html",
                                 "/css/base/**","/css/components/**","/css/pages/**","leaderboard","leaderboard.html").permitAll() // Povolí statické soubory
                         .requestMatchers("/api/auth/**").permitAll() // Povolí autentizační endpointy
-                        .requestMatchers("/api/user/stats/**").permitAll()
+                        .requestMatchers("/api/user/stats/**","/api/user/**").permitAll()
                         .anyRequest().authenticated() // Ostatní požadavky musí být ověřeny
                 )
                 .cors(cors -> cors.disable()) // ❌ (Lepší by bylo nastavit správné CORS pravidla)

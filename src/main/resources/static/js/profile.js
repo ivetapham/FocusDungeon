@@ -106,20 +106,20 @@ function setupBioEditing() {
         editBioBtn.classList.add('hidden');
         saveBioBtn.classList.remove('hidden');
         cancelBioBtn.classList.remove('hidden');
-        
-        bioEdit.value = bioContent.textContent.trim() === "This user hasn't written a bio yet." 
-            ? "" 
+
+        bioEdit.value = bioContent.textContent.trim() === "This user hasn't written a bio yet."
+            ? ""
             : bioContent.textContent;
         bioEdit.focus();
     });
 
     saveBioBtn.addEventListener('click', async () => {
         const newBio = bioEdit.value.trim();
-        
+
         try {
             // Save bio to server
             await saveBioToServer(newBio);
-            
+
             // Update UI
             bioContent.textContent = newBio || "This user hasn't written a bio yet.";
             resetBioEditingUI();
@@ -144,7 +144,7 @@ function resetBioEditingUI() {
 async function saveBioToServer(bio) {
     const userId = localStorage.getItem('userId');
     const token = localStorage.getItem('token');
-    
+
     const response = await fetch(`http://localhost:8080/api/user/${userId}/bio`, {
         method: 'PUT',
         headers: {
@@ -314,26 +314,41 @@ function updateRequestsBadge() {
 // Open profile modal and load data
 export async function openProfileModal() {
     try {
+        // Retrieve userId and token from localStorage
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('token');
+
+        if (!userId || !token) {
+            throw new Error('User ID or token is missing from localStorage');
+        }
+
         // Load all necessary data
         await Promise.all([
             fetchUserStats(),
             loadFriendsList(),
             checkPendingRequests()
         ]);
-        
+
+        // Fetch bio from the backend
+        const response = await fetch(`http://localhost:8080/api/user/${userId}/bio`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        const bio = response.ok ? await response.text() : "This user hasn't written a bio yet.";
+
         // Get data from storage
         const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');
         const username = localStorage.getItem('username');
         const email = localStorage.getItem('email') || 'Not provided';
         const joinDateStr = localStorage.getItem('joinDate') || new Date().toLocaleDateString();
-        const bio = localStorage.getItem('userBio') || "This user hasn't written a bio yet.";
-        
+
         // Update profile info
         profileUsername.textContent = username;
         profileEmail.textContent = email;
         joinDate.textContent = joinDateStr;
         bioContent.textContent = bio;
-        
+
         // Update stats
         currentLevel.textContent = userStats.level || 1;
         levelBadge.textContent = userStats.level || 1;
@@ -344,7 +359,7 @@ export async function openProfileModal() {
         totalTime.textContent = formatTime(userStats.totalFocusTime || 0);
         currentStreak.textContent = userStats.currentStreak || 0;
         longestStreak.textContent = userStats.longestStreak || 0;
-        
+
         openModal('profile');
     } catch (error) {
         console.error('Error opening profile modal:', error);

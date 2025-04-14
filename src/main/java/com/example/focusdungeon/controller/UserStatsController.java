@@ -30,6 +30,8 @@ public class UserStatsController {
         return ResponseEntity.ok(stats.get());
     }
 
+
+
     @PutMapping("/{userId}")
     public ResponseEntity<?> updateUserStats(
             @PathVariable int userId,

@@ -48,4 +48,11 @@ public class UserService {
     public Optional<User> findById(int id) {
         return userRepository.findById(id);
     }
+
+    public void updateBio(int userId, String bio) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setBio(bio);
+        userRepository.save(user);
+    }
 }
