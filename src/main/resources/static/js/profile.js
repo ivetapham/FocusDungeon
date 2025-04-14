@@ -335,7 +335,13 @@ export async function openProfileModal() {
                 'Authorization': `Bearer ${token}`
             }
         });
-        const bio = response.ok ? await response.text() : "This user hasn't written a bio yet.";
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch bio');
+        }
+
+        const data = await response.json();
+        const bio = data.bio || "This user hasn't written a bio yet.";
 
         // Get data from storage
         const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');

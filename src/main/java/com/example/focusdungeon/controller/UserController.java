@@ -34,6 +34,21 @@ public class UserController {
             return ResponseEntity.status(500).body(Map.of("success", false, "message", "Failed to update bio"));
         }
     }
+    @GetMapping("/{userId}/bio")
+    public ResponseEntity<?> getBio(@PathVariable int userId, Principal principal) {
+        // Authorization check (optional)
+        if (!isAuthorized(principal, userId)) {
+            return ResponseEntity.status(403).body("Unauthorized to access this user's bio");
+        }
+
+        try {
+            User user = userService.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            return ResponseEntity.ok(Map.of("bio", user.getBio()));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("success", false, "message", "Failed to fetch bio"));
+        }
+    }
 
     private boolean isAuthorized(Principal principal, int userId) {
         // Implement authorization logic (e.g., check if principal.getName() matches userId)
