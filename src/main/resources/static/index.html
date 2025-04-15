@@ -84,9 +84,25 @@
             <div class="profile-inner">
                 <!-- Left Column -->
                 <div class="profile-header">
+                    <!-- In your index.html file, update the avatar-container div -->
                     <div class="avatar-container">
                         <img src="images/profile.jpg" alt="Avatar" id="profileAvatar" class="profile-avatar">
                         <div class="level-badge" id="levelBadge">1</div>
+                        <div class="avatar-edit-overlay hidden">
+                            <span>EDIT</span>
+                        </div>
+                    </div>
+
+                    <!-- Add this modal at the bottom of your file (before </body>) -->
+                    <div id="avatarModal" class="modal hidden">
+                        <div class="modal-overlay"></div>
+                        <div class="modal-content avatar-modal-content">
+                            <span class="close">&times;</span>
+                            <h2>SELECT AVATAR</h2>
+                            <div class="avatar-grid" id="avatarGrid">
+                                <!-- Avatars will be loaded here -->
+                            </div>
+                        </div>
                     </div>
 
                     <div class="profile-info">

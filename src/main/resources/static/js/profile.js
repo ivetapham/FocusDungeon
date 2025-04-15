@@ -3,6 +3,10 @@ import { openModal, closeModal, showToast } from './auth.js';
 import { fetchUserStats, fetchFriendsList, sendFriendRequest, respondToFriendRequest } from './utils.js';
 
 // DOM Elements
+let avatarModal;
+let avatarGrid;
+let profileAvatar;
+let avatarEditOverlay;
 let profileModal;
 let profileUsername;
 let profileEmail;
@@ -34,6 +38,10 @@ let pendingRequests = [];
 // Initialize profile modal elements
 export function initializeProfileModal() {
     // Basic elements
+    profileAvatar = document.getElementById('profileAvatar');
+    avatarEditOverlay = document.querySelector('.avatar-edit-overlay');
+    avatarModal = document.getElementById('avatarModal');
+    avatarGrid = document.getElementById('avatarGrid');
     profileModal = document.getElementById('profileModal');
     profileUsername = document.getElementById('profileUsername');
     profileEmail = document.getElementById('profileEmail');
@@ -66,6 +74,9 @@ export function initializeProfileModal() {
     const closeButton = profileModal.querySelector('.close');
     closeButton.addEventListener('click', () => closeModal('profile'));
 
+    // Setup avatar edit functionality
+    setupAvatarEditing();
+
     // Tab switching
     setupTabNavigation();
 
@@ -97,6 +108,83 @@ function setupTabNavigation() {
             }
         });
     });
+}
+
+// Add this function to profile.js
+function setupAvatarEditing() {
+    // Show edit overlay on hover
+    const avatarContainer = document.querySelector('.avatar-container');
+    avatarContainer.addEventListener('click', openAvatarModal);
+
+    // Close modal
+    const closeButton = avatarModal.querySelector('.close');
+    closeButton.addEventListener('click', () => closeModal('avatar'));
+}
+
+async function openAvatarModal() {
+    try {
+        // Clear previous avatars
+        avatarGrid.innerHTML = '';
+
+        // In a real app, you might fetch these from your server
+        // For this example, we'll use a set of predefined avatars
+        const avatarOptions = [
+            'images/avatars/avatar1.png',
+            'images/avatars/avatar2.png',
+            'images/avatars/avatar3.png',
+            'images/avatars/avatar4.png',
+            'images/avatars/avatar5.png',
+            'images/avatars/avatar6.png'
+        ];
+
+        // Add each avatar option to the grid
+        avatarOptions.forEach(avatarPath => {
+            const avatarOption = document.createElement('img');
+            avatarOption.src = avatarPath;
+            avatarOption.className = 'avatar-option';
+            avatarOption.dataset.path = avatarPath;
+
+            // Mark current avatar as selected
+            if (avatarPath === localStorage.getItem('avatarPath')) {
+                avatarOption.classList.add('selected');
+            }
+
+            avatarOption.addEventListener('click', () => selectAvatar(avatarPath));
+            avatarGrid.appendChild(avatarOption);
+        });
+
+        openModal('avatar');
+    } catch (error) {
+        console.error('Error opening avatar modal:', error);
+        showToast('Failed to load avatar options');
+    }
+}
+
+async function selectAvatar(avatarPath) {
+    try {
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('token');
+
+        // In a real app, you would send this to your backend
+        // await fetch(`/api/user/${userId}/avatar`, {
+        //     method: 'PUT',
+        //     headers: {
+        //         'Authorization': `Bearer ${token}`,
+        //         'Content-Type': 'application/json'
+        //     },
+        //     body: JSON.stringify({ avatarPath })
+        // });
+
+        // For now, we'll just update the UI and localStorage
+        profileAvatar.src = avatarPath;
+        localStorage.setItem('avatarPath', avatarPath);
+
+        closeModal('avatar');
+        showToast('Avatar updated successfully!');
+    } catch (error) {
+        console.error('Error updating avatar:', error);
+        showToast('Failed to update avatar');
+    }
 }
 
 function setupBioEditing() {

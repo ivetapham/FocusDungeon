@@ -507,3 +507,75 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Add to your _profile.css file */
+
+/* Avatar Edit Overlay */
+.avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.avatar-edit-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.avatar-container:hover .avatar-edit-overlay {
+    opacity: 1;
+}
+
+.avatar-edit-overlay span {
+    color: white;
+    font-size: 0.8rem;
+    text-shadow: 1px 1px 2px black;
+}
+
+/* Avatar Selection Modal */
+.avatar-modal-content {
+    width: 90%;
+    max-width: 600px;
+    background: rgba(20, 20, 30, 0.98);
+    border: 3px solid #2cb9f4;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+
+.avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.avatar-option {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.avatar-option:hover {
+    transform: scale(1.1);
+    border-color: #2cb9f4;
+    box-shadow: 0 0 15px rgba(44, 185, 244, 0.5);
+}
+
+.avatar-option.selected {
+    border-color: #2cb9f4;
+    box-shadow: 0 0 15px rgba(44, 185, 244, 0.8);
+}
