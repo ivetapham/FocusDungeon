@@ -21,7 +21,6 @@ public class UserStats {
     @JoinColumn(name = "user_id")  // FK propojení s users.id
     private User user;
 
-    private int level;
     private int xp;
     private long totalFocusTime;
     private int longestStreak;

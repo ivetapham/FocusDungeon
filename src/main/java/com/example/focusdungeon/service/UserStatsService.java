@@ -32,7 +32,6 @@ public class UserStatsService {
                     UserStats newUserStats = new UserStats();
                     newUserStats.setUser(user);
                     newUserStats.setXp(0);
-                    newUserStats.setLevel(1);
                     newUserStats.setTotalFocusTime(0);
                     newUserStats.setLongestStreak(0);
                     return userStatsRepository.save(newUserStats);
@@ -40,7 +39,6 @@ public class UserStatsService {
 
         // ✅ Aktualizujeme statistiky
         stats.setXp(newStats.getXp());
-        stats.setLevel(newStats.getLevel());
         stats.setTotalFocusTime(newStats.getTotalFocusTime());
         stats.setLongestStreak(newStats.getLongestStreak());
 
