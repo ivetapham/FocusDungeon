@@ -45,4 +45,21 @@ public class FriendshipService {
     public List<Friendship> getFriends(User user) {
         return friendshipRepository.findByUserAndStatus(user, FriendshipStatus.ACCEPTED);
     }
+    public void removeFriend(Long userId, Long friendId) {
+        User user = userRepository.findById(userId.intValue())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User friend = userRepository.findById(friendId.intValue())
+                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+
+        Friendship friendship = friendshipRepository.findByUserAndFriendOrFriendAndUser(
+                user, friend, friend, user
+        ).orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
+
+        friendshipRepository.delete(friendship);
+    }
+    public List<Friendship> getPendingFriendRequests(Long userId) {
+        User user = userRepository.findById(userId.intValue())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return friendshipRepository.findByFriendAndStatus(user, FriendshipStatus.PENDING);
+    }
 }

@@ -86,6 +86,14 @@ export function initializeProfileModal() {
     // Friends functionality
     setupFriendsFunctionality();
 }
+const profilePictures = [
+    { src: 'images/avatars/avatar1.png', requiredXP: 0 },   // Default profile picture
+    { src: 'images/avatars/avatar2.png', requiredXP: 500 },
+    { src: 'images/avatars/avatar3.png', requiredXP: 1000 },
+    { src: 'images/avatars/avatar4.png', requiredXP: 2000 },
+    { src: 'images/avatars/avatar5.png', requiredXP: 3000 },
+    { src: 'images/avatars/avatar6.png', requiredXP: 5000 },
+];
 
 function setupTabNavigation() {
     const tabs = document.querySelectorAll('.profile-tab');
@@ -123,43 +131,35 @@ function setupAvatarEditing() {
 
 async function openAvatarModal() {
     try {
-        // Clear previous avatars
-        avatarGrid.innerHTML = '';
+        const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');
+        const currentXP = userStats.xp || 0;
 
-        // In a real app, you might fetch these from your server
-        // For this example, we'll use a set of predefined avatars
-        const avatarOptions = [
-            'images/avatars/avatar1.png',
-            'images/avatars/avatar2.png',
-            'images/avatars/avatar3.png',
-            'images/avatars/avatar4.png',
-            'images/avatars/avatar5.png',
-            'images/avatars/avatar6.png'
-        ];
-
-        // Add each avatar option to the grid
-        avatarOptions.forEach(avatarPath => {
-            const avatarOption = document.createElement('img');
-            avatarOption.src = avatarPath;
-            avatarOption.className = 'avatar-option';
-            avatarOption.dataset.path = avatarPath;
-
-            // Mark current avatar as selected
-            if (avatarPath === localStorage.getItem('avatarPath')) {
-                avatarOption.classList.add('selected');
-            }
-
-            avatarOption.addEventListener('click', () => selectAvatar(avatarPath));
-            avatarGrid.appendChild(avatarOption);
-        });
-
+        renderProfilePictures(currentXP);
         openModal('avatar');
     } catch (error) {
         console.error('Error opening avatar modal:', error);
         showToast('Failed to load avatar options');
     }
 }
+function renderProfilePictures(currentXP) {
+    avatarGrid.innerHTML = '';
 
+    profilePictures.forEach(picture => {
+        const pictureElement = document.createElement('div');
+        pictureElement.className = 'avatar-option-container';
+        pictureElement.innerHTML = `
+            <img src="${picture.src}" alt="Avatar" class="avatar-option ${currentXP >= picture.requiredXP ? '' : 'locked'}">
+            ${currentXP < picture.requiredXP ? `<div class="lock-overlay">Requires ${picture.requiredXP} XP</div>` : ''}
+        `;
+
+        // Allow selection only if unlocked
+        if (currentXP >= picture.requiredXP) {
+            pictureElement.addEventListener('click', () => selectAvatar(picture.src));
+        }
+
+        avatarGrid.appendChild(pictureElement);
+    });
+}
 async function selectAvatar(avatarPath) {
     try {
         const userId = localStorage.getItem('userId');
