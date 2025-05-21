@@ -1,6 +1,6 @@
 // profile.js
 import { openModal, closeModal, showToast } from './auth.js';
-import { fetchUserStats, fetchFriendsList, sendFriendRequest, respondToFriendRequest } from './utils.js';
+import { fetchUserStats, fetchFriendsList, sendFriendRequest, respondToFriendRequest, fetchFriendRequests,  } from './utils.js';
 
 // DOM Elements
 let avatarModal;
@@ -303,35 +303,23 @@ async function openAddFriendModal() {
     // In a real implementation, this would open a modal with search functionality
     const friendUsername = prompt('Enter your friend\'s username:');
     if (!friendUsername) return;
-    
-    try {
-        await sendFriendRequest(friendUsername);
-        showToast(`Friend request sent to ${friendUsername}`);
-    } catch (error) {
-        console.error('Error sending friend request:', error);
-        showToast(error.message || 'Failed to send friend request');
-    }
 }
 
 async function openFriendRequestsModal() {
     try {
-        // Fetch pending requests
         pendingRequests = await fetchFriendRequests();
-        
-        // In a real implementation, this would open a modal showing requests
+
         if (pendingRequests.length === 0) {
             alert('You have no pending friend requests');
             return;
         }
-        
-        let requestsText = pendingRequests.map(req => 
-            `${req.fromUsername} (Level ${req.fromLevel})\n` +
-            `Accept: confirm("Accept friend request from ${req.fromUsername}?")`
-        ).join('\n\n');
-        
+
+        let requestsText = pendingRequests.map(req =>
+            `${req.user.username} (Level ${req.user.level || 1})`
+        ).join('\n');
+
         alert(`Pending Friend Requests:\n\n${requestsText}`);
-        
-        // Update badge
+
         updateRequestsBadge();
     } catch (error) {
         console.error('Error loading friend requests:', error);
@@ -339,22 +327,6 @@ async function openFriendRequestsModal() {
     }
 }
 
-async function fetchFriendRequests() {
-    const userId = localStorage.getItem('userId');
-    const token = localStorage.getItem('token');
-    
-    const response = await fetch(`http://localhost:8080/api/user/${userId}/friend-requests`, {
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to fetch friend requests');
-    }
-    
-    return await response.json();
-}
 
 async function removeFriend(friendId) {
     if (!confirm('Are you sure you want to remove this friend?')) return;
@@ -481,3 +453,4 @@ function formatTime(minutes) {
     const remainingMinutes = minutes % 60;
     return `${hours}h${remainingMinutes > 0 ? ` ${remainingMinutes}m` : ''}`;
 }
+

@@ -22,12 +22,11 @@ public class Friendship {
 
     private LocalDateTime createdAt;
 
-    // Getters and setters
+    // Gettery a settery
     public int getId() {
         return id;
     }
 
-    // Setter for id
     public void setId(int id) {
         this.id = id;
     }

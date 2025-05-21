@@ -127,58 +127,35 @@ export async function fetchUserIdAndStore() {
 
 // utils.js - Add these new functions
 
-// Fetch user's friends list
+// Příklad pro získání přátel
 export async function fetchFriendsList() {
-    const userId = localStorage.getItem('userId');
-    const token = localStorage.getItem('token');
-    
-    try {
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/friends`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to fetch friends list');
+    const token = localStorage.getItem("token");
+    const response = await fetch("http://localhost:8080/api/friends", {
+        headers: {
+            "Authorization": "Bearer " + token
         }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching friends list:', error);
-        throw error;
+    });
+    if (!response.ok) {
+        throw new Error("Failed to fetch friends list");
     }
+    return await response.json();
 }
 
-// Send friend request
-export async function sendFriendRequest(username) {
-    const userId = localStorage.getItem('userId');
-    const token = localStorage.getItem('token');
-    
-    try {
-        const response = await fetch(`http://localhost:8080/api/user/friend-requests`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                fromUserId: userId,
-                toUsername: username
-            })
-        });
-        
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Failed to send friend request');
+// utils.js
+export async function sendFriendRequest(friendUsername) {
+    const token = localStorage.getItem("token");
+    const response = await fetch("http://localhost:8080/api/friends/request?friendUsername=" + encodeURIComponent(friendUsername), {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + token
         }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error sending friend request:', error);
-        throw error;
+    });
+    if (!response.ok) {
+        throw new Error("Failed to send friend request");
     }
+    return await response.json();
 }
+
 
 // Respond to friend request
 export async function respondToFriendRequest(requestId, accept) {
@@ -208,27 +185,17 @@ export async function respondToFriendRequest(requestId, accept) {
     }
 }
 
-// Fetch pending friend requests
 export async function fetchFriendRequests() {
-    const userId = localStorage.getItem('userId');
-    const token = localStorage.getItem('token');
-    
-    try {
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/friend-requests`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to fetch friend requests');
+    const token = localStorage.getItem("token");
+    const response = await fetch("http://localhost:8080/api/friends/requests", {
+        headers: {
+            "Authorization": "Bearer " + token
         }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching friend requests:', error);
-        throw error;
+    });
+    if (!response.ok) {
+        throw new Error("Failed to fetch friend requests");
     }
+    return await response.json();
 }
 
 

@@ -12,6 +12,7 @@ import java.util.List;
 
 @Service
 public class FriendshipService {
+
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
 
@@ -19,25 +20,25 @@ public class FriendshipService {
         this.friendshipRepository = friendshipRepository;
         this.userRepository = userRepository;
     }
-    public Friendship sendFriendRequest(Long userId, Long friendId) {
-        User user = userRepository.findById(userId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        User friend = userRepository.findById(friendId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+
+    public Friendship sendFriendRequest(User from, User to) {
+        // Zkontroluj, zda už přátelství existuje
+        if (friendshipRepository.findByUserAndFriend(from, to).isPresent() ||
+                friendshipRepository.findByUserAndFriend(to, from).isPresent()) {
+            throw new IllegalStateException("Friendship already exists or pending");
+        }
 
         Friendship friendship = new Friendship();
-        friendship.setUser(user);
-        friendship.setFriend(friend);
+        friendship.setUser(from);
+        friendship.setFriend(to);
         friendship.setStatus(FriendshipStatus.PENDING);
         friendship.setCreatedAt(LocalDateTime.now());
-
         return friendshipRepository.save(friendship);
     }
 
     public Friendship acceptFriendRequest(Long friendshipId) {
         Friendship friendship = friendshipRepository.findById(friendshipId)
-                .orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
-
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
         friendship.setStatus(FriendshipStatus.ACCEPTED);
         return friendshipRepository.save(friendship);
     }
@@ -45,21 +46,8 @@ public class FriendshipService {
     public List<Friendship> getFriends(User user) {
         return friendshipRepository.findByUserAndStatus(user, FriendshipStatus.ACCEPTED);
     }
-    public void removeFriend(Long userId, Long friendId) {
-        User user = userRepository.findById(userId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        User friend = userRepository.findById(friendId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
 
-        Friendship friendship = friendshipRepository.findByUserAndFriendOrFriendAndUser(
-                user, friend, friend, user
-        ).orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
-
-        friendshipRepository.delete(friendship);
-    }
-    public List<Friendship> getPendingFriendRequests(Long userId) {
-        User user = userRepository.findById(userId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+    public List<Friendship> getPendingRequests(User user) {
         return friendshipRepository.findByFriendAndStatus(user, FriendshipStatus.PENDING);
     }
 }

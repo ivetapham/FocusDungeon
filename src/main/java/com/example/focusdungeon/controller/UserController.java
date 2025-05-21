@@ -54,4 +54,14 @@ public class UserController {
         // Implement authorization logic (e.g., check if principal.getName() matches userId)
         return true; // Placeholder
     }
+
+    // UserController.java
+    @GetMapping("/by-username/{username}")
+    public ResponseEntity<?> getUserByUsername(@PathVariable String username) {
+        return userService.findUserByUsername(username)
+                .map(user -> ResponseEntity.ok(user))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+
 }
