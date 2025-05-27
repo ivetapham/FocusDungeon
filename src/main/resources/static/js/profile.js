@@ -300,9 +300,14 @@ function renderFriendsList() {
 }
 
 async function openAddFriendModal() {
-    // In a real implementation, this would open a modal with search functionality
     const friendUsername = prompt('Enter your friend\'s username:');
     if (!friendUsername) return;
+    try {
+        await sendFriendRequest(friendUsername);
+        showToast('Žádost o přátelství byla odeslána!');
+    } catch (error) {
+        showToast(error.message || 'Nepodařilo se odeslat žádost.');
+    }
 }
 
 async function openFriendRequestsModal() {

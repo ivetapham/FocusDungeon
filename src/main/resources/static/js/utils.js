@@ -153,6 +153,9 @@ export async function sendFriendRequest(friendUsername) {
     if (!response.ok) {
         throw new Error("Failed to send friend request");
     }
+    if (response.ok) {
+        console.log("Friend request sent successfully to " + friendUsername);
+    }
     return await response.json();
 }
 
