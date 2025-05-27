@@ -579,3 +579,89 @@ button:hover {
     border-color: #2cb9f4;
     box-shadow: 0 0 15px rgba(44, 185, 244, 0.8);
 }
+/* Inventory Tab Styles */
+.inventory-section {
+    padding: 1rem;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    padding: 0.5rem;
+}
+
+.item-card {
+    background: rgba(44, 185, 244, 0.1);
+    border: 1px solid rgba(44, 185, 244, 0.3);
+    border-radius: 8px;
+    padding: 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(44, 185, 244, 0.25);
+    border-color: #2cb9f4;
+}
+
+.item-card.item-equipped {
+    border: 2px solid #2cb9f4;
+    background: rgba(44, 185, 244, 0.2);
+    box-shadow: 0 0 15px rgba(44, 185, 244, 0.3);
+}
+
+.item-image {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+}
+
+.item-name {
+    font-size: 0.65rem;
+    color: #2cb9f4;
+    margin-bottom: 0.3rem;
+    word-break: break-word;
+}
+
+.item-description {
+    font-size: 0.5rem;
+    color: #aaa;
+    margin-top: 0.3rem;
+    display: none; /* Show on hover or in a tooltip */
+}
+
+.item-quantity {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #2cb9f4;
+    color: #1a1a1a;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: bold;
+}
+
+.no-items {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #888;
+    padding: 2rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
+/* Tooltip for items */
+.item-card:hover .item-description {
+    display: block;
+}

@@ -21,14 +21,14 @@ public class UserStatsService {
     }
 
     public UserStats updateUserStats(int userId, UserStats newStats) {
-        // ✅ Najdeme uživatele
+        // ✅ Find the user
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("❌ Uživatel nebyl nalezen!"));
+                .orElseThrow(() -> new RuntimeException("❌ User not found!"));
 
-        // ✅ Zkontrolujeme, zda má uživatel statistiky
-        UserStats stats = userStatsRepository.findByUserId(userId)
+        // ✅ Check if the user has stats
+        UserStats stats = userStatsRepository.findByUser(user)
                 .orElseGet(() -> {
-                    System.out.println("⚠ Uživatelské statistiky neexistují. Vytvářím nové...");
+                    System.out.println("⚠ User stats do not exist. Creating new...");
                     UserStats newUserStats = new UserStats();
                     newUserStats.setUser(user);
                     newUserStats.setXp(0);
@@ -37,15 +37,18 @@ public class UserStatsService {
                     return userStatsRepository.save(newUserStats);
                 });
 
-        // ✅ Aktualizujeme statistiky
+        // ✅ Update stats
         stats.setXp(newStats.getXp());
         stats.setTotalFocusTime(newStats.getTotalFocusTime());
         stats.setLongestStreak(newStats.getLongestStreak());
 
         return userStatsRepository.save(stats);
     }
+
     public Optional<UserStats> getUserStats(int userId) {
-        return userStatsRepository.findByUserId(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("❌ User not found!"));
+        return userStatsRepository.findByUser(user);
     }
 
     public List<UserStats> getAllUsersSortedByXp() {
@@ -55,4 +58,3 @@ public class UserStatsService {
                 .collect(Collectors.toList());
     }
 }
-

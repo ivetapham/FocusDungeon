@@ -30,6 +30,7 @@ let friendRequestsBtn;
 let friendsContainer;
 let noFriendsPlaceholder;
 let requestsBadge;
+let inventoryItems = [];
 
 // State
 let friends = [];
@@ -55,6 +56,8 @@ export function initializeProfileModal() {
     currentStreak = document.getElementById('currentStreak');
     longestStreak = document.getElementById('longestStreak');
     joinDate = document.getElementById('joinDate');
+
+    setupInventoryFunctionality();
     
     // Bio elements
     bioContent = document.getElementById('bioContent');
@@ -95,28 +98,6 @@ const profilePictures = [
     { src: 'images/avatars/avatar6.png', requiredXP: 5000 },
 ];
 
-function setupTabNavigation() {
-    const tabs = document.querySelectorAll('.profile-tab');
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            // Update active tab
-            tabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            
-            // Show corresponding content
-            const tabId = tab.getAttribute('data-tab');
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.getElementById(`${tabId}-tab`).classList.add('active');
-            
-            // Load content if needed
-            if (tabId === 'friends') {
-                loadFriendsList();
-            } else if (tabId === 'achievements') {
-                loadAchievements();
-            }
-        });
-    });
-}
 
 // Add this function to profile.js
 function setupAvatarEditing() {
@@ -358,6 +339,7 @@ function updateRequestsBadge() {
 }
 
 // Open profile modal and load data
+// JavaScript
 export async function openProfileModal() {
     try {
         // Retrieve userId and token from localStorage
@@ -368,11 +350,12 @@ export async function openProfileModal() {
             throw new Error('User ID or token is missing from localStorage');
         }
 
-        // Load all necessary data
+        // Load all necessary data including inventory
         await Promise.all([
             fetchUserStats(),
             loadFriendsList(),
-            checkPendingRequests()
+            checkPendingRequests(),
+            loadInventory() // Ensure inventory is loaded
         ]);
 
         // Fetch bio from the backend
@@ -519,4 +502,133 @@ async function handleRequestResponse(requestId, accept) {
         showToast('Failed to process request');
     }
 }
+// Add to your existing profile.js
+
+// State
+// Initialize inventory functionality
+function setupInventoryFunctionality() {
+    const inventoryTab = document.querySelector('.profile-tab[data-tab="inventory"]');
+    inventoryTab.addEventListener('click', () => {
+        loadInventory();
+    });
+}
+
+async function loadInventory() {
+    try {
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('token');
+
+        if (!userId || !token) {
+            throw new Error('User not authenticated');
+        }
+
+        const response = await fetch(`http://localhost:8080/api/inventory/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        inventoryItems = await response.json();
+        renderInventory();
+    } catch (error) {
+        console.error('Error loading inventory:', error);
+        showToast('Failed to load inventory');
+    }
+}
+
+function renderInventory() {
+    const container = document.getElementById('inventoryContainer');
+    container.innerHTML = '';
+
+    if (!inventoryItems || inventoryItems.length === 0) {
+        container.innerHTML = `
+            <div class="no-items">
+                Your inventory is empty.<br>
+                Keep earning XP to unlock items!
+            </div>
+        `;
+        return;
+    }
+
+    inventoryItems.forEach(item => {
+        const itemCard = document.createElement('div');
+        itemCard.className = `item-card ${item.equipped ? 'item-equipped' : ''}`;
+
+        itemCard.innerHTML = `
+            <img src="${item.item.imagePath || 'images/items/default.png'}" 
+                 alt="${item.item.name}" 
+                 class="item-image">
+            <div class="item-name">${item.item.name}</div>
+            ${item.quantity > 1 ? `<div class="item-quantity">${item.quantity}</div>` : ''}
+            <div class="item-description">${item.item.description || ''}</div>
+        `;
+
+        itemCard.addEventListener('click', () => useItem(item.item.id));
+        container.appendChild(itemCard);
+    });
+}
+
+async function useItem(itemId) {
+    try {
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('token');
+
+        if (!userId || !token) {
+            throw new Error('User not authenticated');
+        }
+
+        const response = await fetch(`http://localhost:8080/api/inventory/use/${userId}/${itemId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Failed to use item');
+        }
+
+        // Reload inventory and user stats
+        await Promise.all([
+            loadInventory(),
+            fetchUserStats()
+        ]);
+
+        showToast('Item used successfully!');
+    } catch (error) {
+        console.error('Error using item:', error);
+        showToast(error.message || 'Failed to use item');
+    }
+}
+
+// Update the existing setupTabNavigation function
+function setupTabNavigation() {
+    const tabs = document.querySelectorAll('.profile-tab');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            const tabId = tab.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+
+            if (tabId === 'friends') {
+                loadFriendsList();
+            } else if (tabId === 'achievements') {
+                loadAchievements();
+            } else if (tabId === 'inventory') {
+                loadInventory();
+            }
+        });
+    });
+}
+
+
+
 
