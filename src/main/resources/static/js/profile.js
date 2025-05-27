@@ -515,6 +515,8 @@ function setupInventoryFunctionality() {
 
 async function loadInventory() {
     try {
+        console.log('[DEBUG] Starting inventory load...');
+
         const userId = localStorage.getItem('userId');
         const token = localStorage.getItem('token');
 
@@ -522,6 +524,7 @@ async function loadInventory() {
             throw new Error('User not authenticated');
         }
 
+        console.log('[DEBUG] Fetching inventory for user:', userId);
         const response = await fetch(`http://localhost:8080/api/inventory/${userId}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -532,11 +535,19 @@ async function loadInventory() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        inventoryItems = await response.json();
+        const data = await response.json();
+        console.log('[DEBUG] Raw API response:', data);
+
+        // Ensure inventoryItems is always an array
+        inventoryItems = Array.isArray(data) ? data : [];
+        console.log('[DEBUG] Processed inventory items:', inventoryItems);
+
         renderInventory();
     } catch (error) {
-        console.error('Error loading inventory:', error);
+        console.error('[ERROR] Failed to load inventory:', error);
         showToast('Failed to load inventory');
+        inventoryItems = []; // Fallback to empty array
+        renderInventory();
     }
 }
 
@@ -544,88 +555,137 @@ function renderInventory() {
     const container = document.getElementById('inventoryContainer');
     container.innerHTML = '';
 
-    if (!inventoryItems || inventoryItems.length === 0) {
+    // Filter out items with quantity <= 0
+    const validItems = inventoryItems.filter(item => item && item.quantity > 0);
+
+    if (!validItems.length) {
         container.innerHTML = `
             <div class="no-items">
-                Your inventory is empty.<br>
-                Keep earning XP to unlock items!
+                <img src="images/empty-inventory.png" alt="Empty inventory" class="empty-icon">
+                <p>No items in inventory</p>
+                <small>Complete tasks to earn rewards!</small>
             </div>
         `;
         return;
     }
 
-    inventoryItems.forEach(item => {
+    validItems.forEach(item => {
+        if (!item || !item.item) return; // Skip invalid items
+
         const itemCard = document.createElement('div');
         itemCard.className = `item-card ${item.equipped ? 'item-equipped' : ''}`;
 
-        itemCard.innerHTML = `
-            <img src="${item.item.imagePath || 'images/items/default.png'}" 
-                 alt="${item.item.name}" 
-                 class="item-image">
-            <div class="item-name">${item.item.name}</div>
-            ${item.quantity > 1 ? `<div class="item-quantity">${item.quantity}</div>` : ''}
-            <div class="item-description">${item.item.description || ''}</div>
-        `;
-
-        itemCard.addEventListener('click', () => useItem(item.item.id));
+        // Use the item card update function
+        updateItemCard(itemCard, item);
         container.appendChild(itemCard);
     });
 }
+// Helper function to update card if image fails
+function updateItemCard(card, item) {
+    card.innerHTML = `
+        <img src="${item.item.imagePath || 'images/items/default.png'}" 
+             alt="${item.item.name}" 
+             class="item-image"
+             onerror="this.src='images/items/default.png'">
+        <div class="item-name">${item.item.name}</div>
+        ${item.quantity > 1 ? `<div class="item-quantity">${item.quantity}</div>` : ''}
+        ${item.equipped ? '<div class="equipped-badge">EQUIPPED</div>' : ''}
+    `;
 
+    // Add click handler for the whole card
+    card.addEventListener('click', () => handleItemUse(item));
+}
 async function useItem(itemId) {
     try {
         const userId = localStorage.getItem('userId');
         const token = localStorage.getItem('token');
 
-        if (!userId || !token) {
-            throw new Error('User not authenticated');
-        }
-
         const response = await fetch(`http://localhost:8080/api/inventory/use/${userId}/${itemId}`, {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json' // Add this header
             }
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Failed to use item');
+            const errorText = await response.text();
+            throw new Error(errorText || 'Failed to use item');
         }
 
-        // Reload inventory and user stats
-        await Promise.all([
-            loadInventory(),
-            fetchUserStats()
-        ]);
-
-        showToast('Item used successfully!');
+        // Check if response has content before parsing
+        const contentLength = response.headers.get('Content-Length');
+        if (contentLength && parseInt(contentLength) > 0) {
+            return await response.json();
+        }
+        return null; // Return null for empty responses
     } catch (error) {
-        console.error('Error using item:', error);
-        showToast(error.message || 'Failed to use item');
+        console.error('Failed to use item:', error);
+        throw error;
     }
 }
 
 // Update the existing setupTabNavigation function
 function setupTabNavigation() {
     const tabs = document.querySelectorAll('.profile-tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
+            console.log('Tab clicked:', tab.getAttribute('data-tab')); // Debugging
+
+            // Remove active class from all tabs and contents
             tabs.forEach(t => t.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Add active class to the clicked tab and its content
             tab.classList.add('active');
-
             const tabId = tab.getAttribute('data-tab');
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.getElementById(`${tabId}-tab`).classList.add('active');
+            const activeContent = document.getElementById(`${tabId}-tab`);
+            if (activeContent) {
+                activeContent.classList.add('active');
+                console.log('Active content:', activeContent.id); // Debugging
 
-            if (tabId === 'friends') {
-                loadFriendsList();
-            } else if (tabId === 'achievements') {
-                loadAchievements();
-            } else if (tabId === 'inventory') {
-                loadInventory();
+                // Load inventory only when the "Inventory" tab is clicked
+                if (tabId === 'inventory') {
+                    loadInventory();
+                }
             }
         });
+    });
+}
+async function handleItemUse(item) {
+    // Create confirmation modal
+    const modal = document.createElement('div');
+    modal.className = 'item-use-modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <h3>Use ${item.item.name}?</h3>
+            <p>${item.item.description}</p>
+            <div class="modal-actions">
+                <button id="confirmUse">Use</button>
+                <button id="cancelUse">Cancel</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Handle button clicks
+    document.getElementById('confirmUse').addEventListener('click', async () => {
+        try {
+            await useItem(item.item.id); // Use the API function
+            showToast(`${item.item.name} used successfully!`);
+            await loadInventory(); // Refresh inventory
+        } catch (error) {
+            showToast(error.message || 'Failed to use item');
+        } finally {
+            document.body.removeChild(modal);
+        }
+    });
+
+    document.getElementById('cancelUse').addEventListener('click', () => {
+        document.body.removeChild(modal);
     });
 }
 
