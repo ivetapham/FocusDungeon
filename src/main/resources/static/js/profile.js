@@ -257,7 +257,9 @@ function setupFriendsFunctionality() {
 
 async function loadFriendsList() {
     try {
-        friends = await fetchFriendsList();
+        let friendships = await fetchFriendsList();
+        let userId = Number(localStorage.getItem('userId'));
+        friends = friendships.map(f => f.user.id === userId ? f.friend : f.user);
         renderFriendsList();
         updateFriendsListUI();
     } catch (error) {
@@ -265,7 +267,6 @@ async function loadFriendsList() {
         showToast('Failed to load friends list');
     }
 }
-
 function renderFriendsList() {
     friendsContainer.innerHTML = '';
     

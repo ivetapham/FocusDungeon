@@ -37,8 +37,11 @@ public class FriendshipService {
     }
 
 
+    // FriendshipService.java
     public List<Friendship> getFriends(User user) {
-        return friendshipRepository.findByUserAndStatus(user, FriendshipStatus.ACCEPTED);
+        return friendshipRepository.findByUserAndStatusOrFriendAndStatus(
+                user, FriendshipStatus.ACCEPTED, user, FriendshipStatus.ACCEPTED
+        );
     }
 
     public List<Friendship> getPendingRequests(User user) {
