@@ -76,4 +76,12 @@ public class FriendshipController {
                 .map(user -> (long) user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("User not found with username: " + username));
     }
+
+    @DeleteMapping("/{friendId}")
+    public ResponseEntity<?> removeFriend(Principal principal, @PathVariable int friendId) {
+        User user = userService.findUserByUsername(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        friendshipService.removeFriendship(user, friendId);
+        return ResponseEntity.ok(Map.of("success", true));
+    }
 }

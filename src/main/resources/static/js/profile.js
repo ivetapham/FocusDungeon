@@ -306,6 +306,11 @@ async function openAddFriendModal() {
     try {
         await sendFriendRequest(friendUsername);
         showToast('Žádost odeslána!');
+
+        // Pokud je aktivní záložka FRIENDS, aktualizuj seznam přátel
+        if (document.querySelector('.profile-tab[data-tab="friends"]').classList.contains('active')) {
+            await loadFriendsList();
+        }
     } catch (error) {
         showToast('Nepodařilo se odeslat žádost: ' + error.message);
     }
@@ -314,26 +319,23 @@ async function openAddFriendModal() {
 
 async function removeFriend(friendId) {
     if (!confirm('Are you sure you want to remove this friend?')) return;
-    
+
     try {
-        const userId = localStorage.getItem('userId');
         const token = localStorage.getItem('token');
-        
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/friends/${friendId}`, {
+
+        const response = await fetch(`http://localhost:8080/api/friends/${friendId}`, {
             method: 'DELETE',
             headers: {
                 'Authorization': `Bearer ${token}`
             }
         });
-        
+
         if (!response.ok) {
             throw new Error('Failed to remove friend');
         }
-        
-        // Update friends list
-        friends = friends.filter(f => f.id !== friendId);
-        renderFriendsList();
-        updateFriendsListUI();
+
+        // Po úspěšném odebrání načti znovu seznam přátel ze serveru
+        await loadFriendsList();
         showToast('Friend removed successfully');
     } catch (error) {
         console.error('Error removing friend:', error);

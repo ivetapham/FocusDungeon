@@ -67,4 +67,11 @@ public class FriendshipService {
         friendship.setStatus(FriendshipStatus.REJECTED);
         return friendshipRepository.save(friendship);
     }
+
+    public void removeFriendship(User user, int friendId) {
+        friendshipRepository.findByUserAndFriend(user, userRepository.findById(friendId).orElseThrow())
+                .ifPresent(friendshipRepository::delete);
+        friendshipRepository.findByUserAndFriend(userRepository.findById(friendId).orElseThrow(), user)
+                .ifPresent(friendshipRepository::delete);
+    }
 }
