@@ -304,31 +304,9 @@ async function openAddFriendModal() {
     if (!friendUsername) return;
     try {
         await sendFriendRequest(friendUsername);
-        showToast('Žádost o přátelství byla odeslána!');
+        showToast('Žádost odeslána!');
     } catch (error) {
-        showToast(error.message || 'Nepodařilo se odeslat žádost.');
-    }
-}
-
-async function openFriendRequestsModal() {
-    try {
-        pendingRequests = await fetchFriendRequests();
-
-        if (pendingRequests.length === 0) {
-            alert('You have no pending friend requests');
-            return;
-        }
-
-        let requestsText = pendingRequests.map(req =>
-            `${req.user.username} (Level ${req.user.level || 1})`
-        ).join('\n');
-
-        alert(`Pending Friend Requests:\n\n${requestsText}`);
-
-        updateRequestsBadge();
-    } catch (error) {
-        console.error('Error loading friend requests:', error);
-        showToast('Failed to load friend requests');
+        showToast('Nepodařilo se odeslat žádost: ' + error.message);
     }
 }
 
@@ -457,5 +435,85 @@ function formatTime(minutes) {
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
     return `${hours}h${remainingMinutes > 0 ? ` ${remainingMinutes}m` : ''}`;
+}
+
+// Add to the existing profile.js file
+
+// profile.js
+async function openFriendRequestsModal() {
+    try {
+        pendingRequests = await fetchFriendRequests();
+        renderFriendRequests();
+        openModal('friendRequests');
+
+        // Přidání event listeneru na křížek pro zavření modalu
+        const friendRequestsModal = document.getElementById('friendRequestsModal');
+        const closeButton = friendRequestsModal.querySelector('.close');
+        closeButton.addEventListener('click', () => closeModal('friendRequests'));
+    } catch (error) {
+        console.error('Error loading friend requests:', error);
+        showToast('Failed to load friend requests');
+    }
+}
+
+function renderFriendRequests() {
+    const container = document.getElementById('requestsContainer');
+    container.innerHTML = '';
+
+    if (pendingRequests.length === 0) {
+        container.innerHTML = '<div class="no-requests">You have no pending friend requests.</div>';
+        return;
+    }
+
+    pendingRequests.forEach(request => {
+        const requestCard = document.createElement('div');
+        requestCard.className = 'request-card';
+        requestCard.innerHTML = `
+            <div class="request-user">
+                <img src="${request.user.avatar || 'images/profile.jpg'}" 
+                     alt="${request.user.username}" 
+                     class="request-avatar">
+                <div class="request-info">
+                    <h4>${request.user.username}</h4>
+                    <span>Level ${request.user.level || 1}</span>
+                </div>
+            </div>
+            <div class="request-actions">
+                <button class="request-btn accept" data-requestid="${request.id}">ACCEPT</button>
+                <button class="request-btn decline" data-requestid="${request.id}">DECLINE</button>
+            </div>
+        `;
+
+        container.appendChild(requestCard);
+    });
+
+    // Add event listeners
+    document.querySelectorAll('.request-btn.accept').forEach(btn => {
+        btn.addEventListener('click', () => handleRequestResponse(btn.dataset.requestid, true));
+    });
+
+    document.querySelectorAll('.request-btn.decline').forEach(btn => {
+        btn.addEventListener('click', () => handleRequestResponse(btn.dataset.requestid, false));
+    });
+}
+
+async function handleRequestResponse(requestId, accept) {
+    try {
+        await respondToFriendRequest(requestId, accept);
+
+        // Přetypování na číslo pro správné filtrování
+        pendingRequests = pendingRequests.filter(req => req.id !== Number(requestId));
+        renderFriendRequests();
+        updateRequestsBadge();
+
+        if (accept && document.querySelector('.profile-tab[data-tab="friends"]').classList.contains('active')) {
+            await loadFriendsList();
+        }
+
+        showToast(`Friend request ${accept ? 'accepted' : 'declined'}`);
+    } catch (error) {
+        console.error('Error handling friend request:', error);
+        showToast('Failed to process request');
+    }
 }
 

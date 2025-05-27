@@ -36,12 +36,6 @@ public class FriendshipService {
         return friendshipRepository.save(friendship);
     }
 
-    public Friendship acceptFriendRequest(Long friendshipId) {
-        Friendship friendship = friendshipRepository.findById(friendshipId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
-        friendship.setStatus(FriendshipStatus.ACCEPTED);
-        return friendshipRepository.save(friendship);
-    }
 
     public List<Friendship> getFriends(User user) {
         return friendshipRepository.findByUserAndStatus(user, FriendshipStatus.ACCEPTED);
@@ -49,5 +43,25 @@ public class FriendshipService {
 
     public List<Friendship> getPendingRequests(User user) {
         return friendshipRepository.findByFriendAndStatus(user, FriendshipStatus.PENDING);
+    }
+
+    public Friendship acceptFriendRequest(int friendshipId, User currentUser) {
+        Friendship friendship = friendshipRepository.findById((long) friendshipId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+        if (friendship.getFriend().getId() != currentUser.getId()) {
+            throw new SecurityException("You are not authorized to accept this request");
+        }
+        friendship.setStatus(FriendshipStatus.ACCEPTED);
+        return friendshipRepository.save(friendship);
+    }
+
+    public Friendship rejectFriendRequest(int friendshipId, User currentUser) {
+        Friendship friendship = friendshipRepository.findById((long) friendshipId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+        if (friendship.getFriend().getId() != currentUser.getId()) {
+            throw new SecurityException("You are not authorized to reject this request");
+        }
+        friendship.setStatus(FriendshipStatus.REJECTED);
+        return friendshipRepository.save(friendship);
     }
 }

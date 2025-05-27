@@ -6,10 +6,10 @@ import com.example.focusdungeon.service.FriendshipService;
 import com.example.focusdungeon.service.UserService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
-import java.util.Map;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/friends")
@@ -22,7 +22,6 @@ public class FriendshipController {
         this.userService = userService;
     }
 
-    // FriendshipController.java
     @PostMapping("/request")
     public ResponseEntity<?> sendFriendRequest(@RequestParam String friendUsername, Principal principal) {
         String myUsername = principal.getName();
@@ -39,9 +38,21 @@ public class FriendshipController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Žádost odeslána"));
     }
 
-    @PostMapping("/accept")
-    public Friendship acceptFriendRequest(@RequestParam Long friendshipId) {
-        return friendshipService.acceptFriendRequest(friendshipId);
+    // RESTful endpoint pro přijmutí/odmítnutí žádosti
+    @PutMapping("/requests/{id}")
+    public ResponseEntity<?> respondToFriendRequest(
+            @PathVariable int id,
+            @RequestParam String action,
+            Principal principal) {
+        User currentUser = userService.findUserByUsername(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if ("accept".equalsIgnoreCase(action)) {
+            return ResponseEntity.ok(friendshipService.acceptFriendRequest(id, currentUser));
+        } else if ("reject".equalsIgnoreCase(action)) {
+            return ResponseEntity.ok(friendshipService.rejectFriendRequest(id, currentUser));
+        } else {
+            return ResponseEntity.badRequest().body("Invalid action");
+        }
     }
 
     @GetMapping
@@ -52,18 +63,17 @@ public class FriendshipController {
         return friendshipService.getFriends(user);
     }
 
+    @GetMapping("/requests")
+    public List<Friendship> getPendingRequests(Principal principal) {
+        User user = userService.findUserByUsername(principal.getName())
+                .orElseThrow(() -> new IllegalArgumentException("User not found with username: " + principal.getName()));
+        return friendshipService.getPendingRequests(user);
+    }
 
     private Long getUserIdFromPrincipal(Principal principal) {
         String username = principal.getName();
         return userService.findUserByUsername(username)
                 .map(user -> (long) user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("User not found with username: " + username));
-    }
-
-    @GetMapping("/requests")
-    public List<Friendship> getPendingRequests(Principal principal) {
-        User user = userService.findUserByUsername(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with username: " + principal.getName()));
-        return friendshipService.getPendingRequests(user);
     }
 }

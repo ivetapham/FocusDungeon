@@ -160,32 +160,21 @@ export async function sendFriendRequest(friendUsername) {
 }
 
 
-// Respond to friend request
 export async function respondToFriendRequest(requestId, accept) {
-    const userId = localStorage.getItem('userId');
     const token = localStorage.getItem('token');
-    
-    try {
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/friend-requests/${requestId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                action: accept ? 'accept' : 'reject'
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to respond to friend request');
+    const action = accept ? 'accept' : 'reject';
+
+    const response = await fetch(`http://localhost:8080/api/friends/requests/${requestId}?action=${action}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': 'Bearer ' + token
         }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error responding to friend request:', error);
-        throw error;
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to respond to friend request');
     }
+    return await response.json();
 }
 
 export async function fetchFriendRequests() {
