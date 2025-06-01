@@ -710,3 +710,64 @@ button:hover {
     font-size: 0.7rem;
     color: #666;
 }
+/* Active boosts container */
+#activeBoostsContainer {
+    margin: 15px 0;
+    padding: 10px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 8px;
+}
+
+.active-boost {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    margin: 5px 0;
+    background: rgba(255,215,0,0.1);
+    border-radius: 5px;
+    border-left: 3px solid gold;
+}
+
+.boost-icon {
+    font-size: 1.5em;
+    margin-right: 10px;
+    color: gold;
+}
+
+.boost-info {
+    flex-grow: 1;
+}
+
+.boost-name {
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.boost-value {
+    color: gold;
+    font-size: 0.9em;
+}
+
+.boost-time {
+    font-size: 0.8em;
+    color: #999;
+}
+
+/* Item card styles for active boosts */
+.item-card.item-active-boost {
+    border: 2px solid gold;
+    position: relative;
+}
+
+.item-card.item-active-boost::after {
+    content: 'ACTIVE';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: gold;
+    color: black;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 0.7em;
+    font-weight: bold;
+}

@@ -31,6 +31,7 @@ let friendsContainer;
 let noFriendsPlaceholder;
 let requestsBadge;
 let inventoryItems = [];
+let activeBoosts = [];
 
 // State
 let friends = [];
@@ -121,6 +122,38 @@ async function openAvatarModal() {
         console.error('Error opening avatar modal:', error);
         showToast('Failed to load avatar options');
     }
+}
+function renderActiveBoosts() {
+    const boostsContainer = document.getElementById('activeBoostsContainer');
+    if (!boostsContainer) return;
+
+    boostsContainer.innerHTML = '';
+
+    if (activeBoosts.length === 0) {
+        boostsContainer.innerHTML = '<div class="no-boosts">No active boosts</div>';
+        return;
+    }
+
+    activeBoosts.forEach(boost => {
+        const boostElement = document.createElement('div');
+        boostElement.className = 'active-boost';
+
+        // Calculate remaining time
+        const expiration = new Date(boost.expirationTime);
+        const now = new Date();
+        const remainingHours = Math.max(0, Math.floor((expiration - now) / (1000 * 60 * 60)));
+
+        boostElement.innerHTML = `
+            <div class="boost-icon">⚡</div>
+            <div class="boost-info">
+                <div class="boost-name">${boost.boostType.replace('_', ' ')}</div>
+                <div class="boost-value">+${(boost.boostValue * 100).toFixed(0)}%</div>
+            </div>
+            <div class="boost-time">${remainingHours}h remaining</div>
+        `;
+
+        boostsContainer.appendChild(boostElement);
+    });
 }
 function renderProfilePictures(currentXP) {
     avatarGrid.innerHTML = '';
@@ -516,7 +549,6 @@ function setupInventoryFunctionality() {
 async function loadInventory() {
     try {
         console.log('[DEBUG] Starting inventory load...');
-
         const userId = localStorage.getItem('userId');
         const token = localStorage.getItem('token');
 
@@ -524,29 +556,31 @@ async function loadInventory() {
             throw new Error('User not authenticated');
         }
 
-        console.log('[DEBUG] Fetching inventory for user:', userId);
-        const response = await fetch(`http://localhost:8080/api/inventory/${userId}`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
+        // Load both inventory and active boosts in parallel
+        const [inventoryResponse, boostsResponse] = await Promise.all([
+            fetch(`http://localhost:8080/api/inventory/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }),
+            fetch(`http://localhost:8080/api/inventory/boosts/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+        ]);
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+        if (!inventoryResponse.ok || !boostsResponse.ok) {
+            throw new Error(`HTTP error! status: ${inventoryResponse.status}, ${boostsResponse.status}`);
         }
 
-        const data = await response.json();
-        console.log('[DEBUG] Raw API response:', data);
+        inventoryItems = await inventoryResponse.json();
+        activeBoosts = await boostsResponse.json();
 
-        // Ensure inventoryItems is always an array
-        inventoryItems = Array.isArray(data) ? data : [];
-        console.log('[DEBUG] Processed inventory items:', inventoryItems);
-
+        console.log('[DEBUG] Active boosts:', activeBoosts);
         renderInventory();
+        renderActiveBoosts(); // Add this function to show active boosts
     } catch (error) {
         console.error('[ERROR] Failed to load inventory:', error);
         showToast('Failed to load inventory');
-        inventoryItems = []; // Fallback to empty array
+        inventoryItems = [];
+        activeBoosts = [];
         renderInventory();
     }
 }
@@ -570,12 +604,20 @@ function renderInventory() {
     }
 
     validItems.forEach(item => {
-        if (!item || !item.item) return; // Skip invalid items
+        if (!item || !item.item) return;
 
         const itemCard = document.createElement('div');
         itemCard.className = `item-card ${item.equipped ? 'item-equipped' : ''}`;
 
-        // Use the item card update function
+        // Check if this is an active boost
+        const isActiveBoost = activeBoosts.some(
+            boost => boost.boostType === item.item.name.toUpperCase().replace(' ', '_')
+        );
+
+        if (isActiveBoost) {
+            itemCard.classList.add('item-active-boost');
+        }
+
         updateItemCard(itemCard, item);
         container.appendChild(itemCard);
     });
@@ -655,40 +697,32 @@ function setupTabNavigation() {
     });
 }
 async function handleItemUse(item) {
-    // Create confirmation modal
-    const modal = document.createElement('div');
-    modal.className = 'item-use-modal';
-    modal.innerHTML = `
-        <div class="modal-content">
-            <h3>Use ${item.item.name}?</h3>
-            <p>${item.item.description}</p>
-            <div class="modal-actions">
-                <button id="confirmUse">Use</button>
-                <button id="cancelUse">Cancel</button>
-            </div>
-        </div>
-    `;
+    console.log('[DEBUG] Item clicked:', item); // Log the clicked item
 
-    document.body.appendChild(modal);
+    if (item.quantity <= 0) {
+        showToast('No items left to use');
+        console.log('[DEBUG] Item quantity is zero or less:', item.quantity);
+        return;
+    }
 
-    // Handle button clicks
-    document.getElementById('confirmUse').addEventListener('click', async () => {
+    // Check item ID instead of name
+    if (item.item.id === 6) { // Assuming ID 6 corresponds to "XP Booster"
         try {
-            await useItem(item.item.id); // Use the API function
-            showToast(`${item.item.name} used successfully!`);
-            await loadInventory(); // Refresh inventory
+            console.log('[DEBUG] Attempting to use item with ID 6:', item.item.id);
+            const result = await useItem(item.item.id); // Send request to back-end
+            showToast(`+${(item.item.effectValue * 100).toFixed(0)}% XP boost activated!`);
+
+            // Refresh inventory and boosts
+            await loadInventory();
         } catch (error) {
+            console.error('[ERROR] Failed to use item with ID 6:', error);
             showToast(error.message || 'Failed to use item');
-        } finally {
-            document.body.removeChild(modal);
         }
-    });
-
-    document.getElementById('cancelUse').addEventListener('click', () => {
-        document.body.removeChild(modal);
-    });
+    } else {
+        showToast('This item cannot be used');
+        console.log('[DEBUG] Item is not usable:', item.item.id);
+    }
 }
-
 
 
 

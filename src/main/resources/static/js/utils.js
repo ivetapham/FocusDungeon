@@ -26,6 +26,7 @@ export function updateUI() {
         }
     }
 }
+
 //Moc nevím kam to dát tak si to pak dej kam myslíš :)) - Iveta:TODO
 export async function fetchUserStats() {
     const userId = localStorage.getItem("userId");
@@ -71,35 +72,64 @@ export async function fetchUserStats() {
 
 export async function updateUserStats(xp, level, totalFocusTime, longestStreak) {
     const userId = localStorage.getItem("userId");
-    const token = localStorage.getItem("token"); // ✅ Opravený název klíče
+    const token = localStorage.getItem("token");
 
     if (!token) {
-        console.error("Nelze aktualizovat statistiky - chybí token!");
-        return; // Přidáno return, aby se funkce zastavila
+        console.error("Cannot update stats - missing token!");
+        return;
     }
 
-    console.log("Odesílám data na backend...", { xp, level, totalFocusTime, longestStreak });
-
     try {
+        // First check for active XP boosts
+        const boostResponse = await fetch(`http://localhost:8080/api/inventory/boosts/${userId}`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        let xpMultiplier = 1.0;
+
+        if (boostResponse.ok) {
+            const boosts = await boostResponse.json();
+            const xpBoosts = boosts.filter(boost => boost.boostType === "XP_BOOST");
+
+            if (xpBoosts.length > 0) {
+                // Find the highest XP boost value
+                const highestBoost = Math.max(...xpBoosts.map(boost => boost.boostValue));
+                xpMultiplier = 1.0 + highestBoost;
+                console.log(`Applying XP boost: ${highestBoost * 100}% multiplier`);
+            }
+        }
+
+        // Apply the multiplier to the XP
+        const boostedXp = xp * xpMultiplier;
+        console.log(`Original XP: ${xp}, Boosted XP: ${boostedXp}`);
+
+        // Send the updated stats with boosted XP
         const response = await fetch(`http://localhost:8080/api/user/stats/${userId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}` // ✅ Token se teď načítá správně
+                "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify({ xp, level, totalFocusTime, longestStreak }),
+            body: JSON.stringify({
+                xp: boostedXp,
+                level,
+                totalFocusTime,
+                longestStreak
+            }),
         });
 
         if (!response.ok) {
             const errorMsg = await response.text();
-            throw new Error(`Chyba při aktualizaci statistik: ${errorMsg}`);
+            throw new Error(`Error updating stats: ${errorMsg}`);
         }
 
-        console.log("Statistika úspěšně aktualizována!", await response.json());
-
+        console.log("Stats successfully updated!", await response.json());
         await fetchUserStats();
     } catch (error) {
-        console.error("Chyba při odesílání statistik:", error);
+        console.error("Error updating stats:", error);
     }
 }
 export async function fetchUserIdAndStore() {

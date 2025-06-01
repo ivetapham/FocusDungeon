@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface UserInventoryRepository extends JpaRepository<UserInventory, Integer> {
     List<UserInventory> findByUser(User user);
     Optional<UserInventory> findByUserAndItem(User user, Item item);
+    Optional<UserInventory> findByUserIdAndItemId(int userId, int itemId);
 }

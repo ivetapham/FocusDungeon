@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,45 +56,94 @@ public class InventoryService {
     }
 
     @Transactional
-    public void useItem(Long userId, Long itemId) {
-        User user = userRepository.findById(userId.intValue())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public void useItem(int userId, int itemId) {
+        // Fetch the inventory item
+        UserInventory inventory = userInventoryRepository.findByUserIdAndItemId(userId, itemId)
+                .orElseThrow(() -> new RuntimeException("Item not found in inventory"));
 
-        Item item = itemRepository.findById(itemId.intValue())
-                .orElseThrow(() -> new RuntimeException("Item not found"));
-
-        UserInventory inventory = userInventoryRepository.findByUserAndItem(user, item)
-                .orElseThrow(() -> new RuntimeException("Item not in inventory"));
-
+        // Check if the item is consumable and has enough quantity
         if (inventory.getQuantity() <= 0) {
-            throw new RuntimeException("No items left");
+            throw new RuntimeException("No items left to use");
         }
 
-        if (item.isConsumable()) {
-            inventory.setQuantity(inventory.getQuantity() - 1);
-            applyItemEffect(user, item);
+        // Handle consumable items
+        if (inventory.getItem().isConsumable()) {
+            inventory.setQuantity(inventory.getQuantity() - 1); // Reduce quantity
+            userInventoryRepository.save(inventory); // Save inventory update
+
+            // Apply item effect (e.g., XP Booster)
+            if ("XP Booster".equalsIgnoreCase(inventory.getItem().getName())) {
+                UserBoost boost = new UserBoost();
+                boost.setUser(inventory.getUser());
+                boost.setBoostType("XP_BOOST");
+                boost.setBoostValue(inventory.getItem().getEffectValue() / 100.0); // Convert percentage
+                boost.setExpirationTime(LocalDateTime.now().plusDays(3)); // Set expiration time
+                userBoostRepository.save(boost); // Save boost
+            }
         } else {
+            // Handle non-consumable items (e.g., toggle equipped state)
             inventory.setEquipped(!inventory.isEquipped());
+            userInventoryRepository.save(inventory);
         }
-
-        userInventoryRepository.save(inventory);
     }
+
+    @Autowired
+    private UserBoostRepository userBoostRepository;
 
     private void applyItemEffect(User user, Item item) {
         UserStats stats = userStatsRepository.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("User stats not found"));
 
-        // Example effects
         switch (item.getName()) {
-            case "XP Boost":
-                // Implement XP boost logic
-                break;
-            case "Time Extender":
-                // Implement time extension logic
+            case "XP Booster":
+                applyXpBoost(user, item);
                 break;
             // Add more cases as needed
+            default:
+                // Default effect if any
+                break;
         }
 
         userStatsRepository.save(stats);
     }
+
+    private void applyXpBoost(User user, Item item) {
+        UserBoost boost = new UserBoost();
+        boost.setUser(user);
+        boost.setBoostType("XP_BOOST");
+        boost.setBoostValue(0.5); // 50% boost
+        boost.setExpirationTime(LocalDateTime.now().plusDays(3)); // 3 days duration
+
+        userBoostRepository.save(boost);
+    }
+
+    // Add to InventoryService.java
+    @Transactional
+    public List<UserBoost> getActiveBoosts(Long userId) {
+        User user = userRepository.findById(userId.intValue())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LocalDateTime now = LocalDateTime.now();
+        return userBoostRepository.findByUserAndExpirationTimeAfter(user, now);
+    }
+
+    // Add this method to check active boosts
+    public double getXpMultiplier(Long userId) {
+        User user = userRepository.findById(userId.intValue())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        LocalDateTime now = LocalDateTime.now();
+        List<UserBoost> activeBoosts = userBoostRepository.findByUserAndBoostTypeAndExpirationTimeAfter(
+                user, "XP_BOOST", now);
+
+        if (!activeBoosts.isEmpty()) {
+            // Assuming we take the highest boost if multiple are active
+            return 1.0 + activeBoosts.stream()
+                    .mapToDouble(UserBoost::getBoostValue)
+                    .max()
+                    .orElse(0.0);
+        }
+        return 1.0;
+    }
+
 }
