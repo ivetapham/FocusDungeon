@@ -319,13 +319,14 @@ async function openAddFriendModal() {
     if (!friendUsername) return;
     try {
         await sendFriendRequest(friendUsername);
+        alert('Žádost o přátelství byla úspěšně odeslána!');
         showToast('Žádost odeslána!');
 
-        // Pokud je aktivní záložka FRIENDS, aktualizuj seznam přátel
         if (document.querySelector('.profile-tab[data-tab="friends"]').classList.contains('active')) {
             await loadFriendsList();
         }
     } catch (error) {
+        alert('Nepodařilo se odeslat žádost: ' + error.message);
         showToast('Nepodařilo se odeslat žádost: ' + error.message);
     }
 }
