@@ -12,7 +12,7 @@ body {
     background-image: url('/images/main.png');
     background-size: cover;
     background-position: center;
-    url('/images/cursor.png') 15 10, auto
+    cursor: url('/images/cursor.png') 15 10, auto;
 
 }
 
