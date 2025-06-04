@@ -1,19 +1,19 @@
-// userStats.js - A new module to track and display user statistics
+// userStats.js - Complete updated version with all stats display
 
 // Import required modules
 import { playSound } from './music.js';
-import { userData } from './celebrationModal.js';
-import { getLevelMinXP } from './celebrationModal.js';
+import { userData, getLevelInfo } from './celebrationModal.js';
 
 // Stats variables
 let userStats = {
     totalFocusTime: 0, // in seconds
     sessionsCompleted: 0,
     longestStreak: 0,
-    dailyGoal: 25, // Default daily goal in minutes
+    dailyGoal: 10, // Default daily goal in minutes
     dailyProgress: 0, // Today's focus minutes
     lastActiveDate: null,
-    achievements: []
+    achievements: [],
+    dailyGoalsMet: 0 // Track how many times daily goal was met
 };
 
 // Achievement definitions
@@ -30,34 +30,60 @@ const achievements = [
 export function initializeStats() {
     loadStats();
     updateDailyProgress();
-    setupStatsPanelListeners(); 
+    setupStatsPanelListeners();
 }
 
 // Record a completed session
+// In userStats.js, modify the recordSession function:
 export function recordSession(durationSeconds, isComplete) {
     // Update total focus time
     userStats.totalFocusTime += durationSeconds;
-    
+
     // Update sessions completed if fully completed
     if (isComplete) {
         userStats.sessionsCompleted++;
     }
-    
+
     // Update daily progress
     const minutesCompleted = Math.floor(durationSeconds / 60);
     userStats.dailyProgress += minutesCompleted;
-    
-    // Check for achievements
+
+    // Streak calculation
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().split('T')[0];
+
+    if (!userStats.lastActiveDate) {
+        // First session ever
+        userStats.currentStreak = 1;
+        userStats.lastActiveDate = todayStr;
+    } else if (userStats.lastActiveDate !== todayStr) {
+        // Check if consecutive day
+        const lastDate = new Date(userStats.lastActiveDate);
+        lastDate.setDate(lastDate.getDate() + 1);
+        const nextDayStr = lastDate.toISOString().split('T')[0];
+
+        if (todayStr === nextDayStr) {
+            // Consecutive day
+            userStats.currentStreak = (userStats.currentStreak || 0) + 1;
+        } else {
+            // Broken streak
+            userStats.currentStreak = 1;
+        }
+        userStats.lastActiveDate = todayStr;
+    }
+
+    // Update longest streak if needed
+    if (userData.streak > userStats.longestStreak) {
+        userStats.longestStreak = userData.streak;
+    }
+
+    // Rest of your existing code...
     checkAchievements();
-    
-    // Save stats
     saveStats();
-
     updateStatsPanel();
+    checkDailyGoal();
 
-    // Check daily goal progress
-    checkDailyGoal(); // Add this line
-    
     return userStats;
 }
 
@@ -67,10 +93,10 @@ export function updateStreak(currentStreak) {
     if (currentStreak > userStats.longestStreak) {
         userStats.longestStreak = currentStreak;
     }
-    
+
     // Check for streak achievements
     checkAchievements();
-    
+
     // Save stats
     saveStats();
 }
@@ -79,44 +105,50 @@ export function updateStreak(currentStreak) {
 function updateDailyProgress() {
     const today = new Date();
     today.setHours(0, 0, 0, 0); // Normalize to start of day
-    
+
     const todayStr = today.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-    
+
     if (!userStats.lastActiveDate || userStats.lastActiveDate !== todayStr) {
         // It's a new day, reset daily progress
         userStats.dailyProgress = 0;
         userStats.lastActiveDate = todayStr;
+        saveStats();
     }
 }
 
 // Modify the checkAchievements function to show notifications
 function checkAchievements() {
     let newAchievements = [];
-    
+
     // First focus session
     if (!hasAchievement('first_focus') && userStats.sessionsCompleted >= 1) {
         newAchievements.push(unlockAchievement('first_focus'));
     }
-    
+
     // Streak achievements
     if (!hasAchievement('streak_3') && userStats.longestStreak >= 3) {
         newAchievements.push(unlockAchievement('streak_3'));
     }
-    
+
     if (!hasAchievement('streak_7') && userStats.longestStreak >= 7) {
         newAchievements.push(unlockAchievement('streak_7'));
     }
-    
+
     // Total time achievement
     if (!hasAchievement('hour_1') && userStats.totalFocusTime >= 3600) {
         newAchievements.push(unlockAchievement('hour_1'));
     }
-    
+
     // Sessions completed achievement
     if (!hasAchievement('sessions_10') && userStats.sessionsCompleted >= 10) {
         newAchievements.push(unlockAchievement('sessions_10'));
     }
-    
+
+    // Daily goal achievement
+    if (!hasAchievement('daily_goal') && userStats.dailyGoalsMet >= 5) {
+        newAchievements.push(unlockAchievement('daily_goal'));
+    }
+
     // Show achievement notification if any new achievements
     if (newAchievements.length > 0) {
         showAchievementNotification(newAchievements);
@@ -130,8 +162,11 @@ function hasAchievement(achievementId) {
 
 // Unlock a new achievement
 function unlockAchievement(achievementId) {
-    userStats.achievements.push(achievementId);
-    
+    if (!hasAchievement(achievementId)) {
+        userStats.achievements.push(achievementId);
+        saveStats();
+    }
+
     // Find achievement details
     return achievements.find(a => a.id === achievementId);
 }
@@ -141,9 +176,9 @@ function showAchievementNotification(newAchievements) {
     // Create notification
     const notification = document.createElement('div');
     notification.className = 'achievement-notification';
-    
+
     const achievementInfo = newAchievements[0]; // Show first new achievement
-    
+
     notification.innerHTML = `
         <div class="achievement-icon">${achievementInfo.icon}</div>
         <div class="achievement-text">
@@ -152,23 +187,23 @@ function showAchievementNotification(newAchievements) {
             <div class="achievement-desc">${achievementInfo.description}</div>
         </div>
     `;
-    
+
     // Add to body
     document.body.appendChild(notification);
-    
+
     // Play achievement sound
     playSound('sounds/achievement.mp3');
-    
+
     // Remove after animation
     setTimeout(() => {
         notification.classList.add('show');
     }, 100);
-    
+
     setTimeout(() => {
         notification.classList.remove('show');
         setTimeout(() => {
             notification.remove();
-            
+
             // Show next achievement if there are more
             if (newAchievements.length > 1) {
                 showAchievementNotification(newAchievements.slice(1));
@@ -201,16 +236,26 @@ function saveStats() {
 // Load stats from localStorage
 function loadStats() {
     try {
-        const savedStats = localStorage.getItem('focusDungeonStats');
+        // Try to use mock stats first
+        let savedStats = localStorage.getItem('focusDungeonStats');
+
+        // But if that's empty, fallback to the real backend data
+        if (!savedStats) {
+            savedStats = localStorage.getItem('userStats');
+        }
+
         if (savedStats) {
-            userStats = JSON.parse(savedStats);
+            const parsedStats = JSON.parse(savedStats);
+            userStats = {
+                ...userStats,
+                ...parsedStats
+            };
         }
     } catch (e) {
         console.error("Error loading user stats:", e);
     }
 }
 
-// userStats.js - new functions
 
 // Function to show the stats panel
 export function showStatsPanel() {
@@ -224,31 +269,104 @@ export function hideStatsPanel() {
 }
 
 function updateStatsPanel() {
-    const stats = getStats();
+    // Get stats from all possible sources
+    const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');
+    const focusStats = JSON.parse(localStorage.getItem('focusDungeonStats') || '{}');
+    const dungeonUserData = JSON.parse(localStorage.getItem('focusDungeonUserData') || '{}');
 
-    // Update total focus time
-    const totalFocusTimeElement = document.getElementById('total-focus-time');
-    if (totalFocusTimeElement) {
-        const hours = Math.floor(stats.totalFocusTime / 3600);
-        const minutes = Math.floor((stats.totalFocusTime % 3600) / 60);
-        totalFocusTimeElement.textContent = `${hours}h ${minutes}m`;
+    // Consolidate stats with priority to celebration modal's data
+    const stats = {
+        totalFocusTime: dungeonUserData.totalFocusTime ||
+            focusStats.totalFocusTime ||
+            userStats.totalFocusTime ||
+            0,
+        sessionsCompleted: dungeonUserData.sessionsCompleted ||
+            focusStats.sessionsCompleted ||
+            userStats.sessionsCompleted ||
+            0,
+        dailyProgress: userStats.dailyProgress || 0,
+        dailyGoal: userStats.dailyGoal || 25 // Default 25 minute goal
+    };
+
+    const levelInfo = getLevelInfo(dungeonUserData.xp || userStats.xp || 0);
+
+    // Update all stat displays
+    updateStatDisplay('total-focus-time', formatTime(stats.totalFocusTime));
+    updateStatDisplay('sessions-completed', stats.sessionsCompleted);
+    updateStatDisplay('longest-streak', `${dungeonUserData.streak || userStats.streak || 0} days`);
+
+    // Update daily goal progress
+    const progressPercent = getDailyGoalProgress();
+    updateStatDisplay('daily-goal-progress',
+        `${stats.dailyProgress}/${stats.dailyGoal} min (${progressPercent}%)`);
+    updateStatDisplay('daily-goal-percent', `${progressPercent}%`);
+
+    // Update progress bars
+    updateProgressBar('daily-progress-bar', progressPercent);
+    updateProgressBar('level-progress-bar-stats',
+        ((levelInfo.xp - levelInfo.xpForCurrentLevel) /
+            (levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel)) * 100);
+
+    // Update level displays
+    updateStatDisplay('current-level-stats', levelInfo.level);
+    updateStatDisplay('next-level-stats', levelInfo.level + 1);
+
+    // Update achievements display
+    updateAchievementsDisplay();
+}
+
+// Helper function to update a stat display
+function updateStatDisplay(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+// Helper function to update a progress bar
+function updateProgressBar(elementId, percent) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.style.width = `${percent}%`;
+    }
+}
+
+// Format time in seconds to hh:mm:ss
+function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Update achievements display
+function updateAchievementsDisplay() {
+    const container = document.getElementById('achievements-container');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    if (userStats.achievements.length === 0) {
+        container.innerHTML = '<div class="no-achievements">No achievements earned yet!</div>';
+        return;
     }
 
-    // Update level progress
-    const levelProgress = ((userData.xp - getLevelMinXP(userData.level)) / 
-                          (userData.xpToNextLevel - getLevelMinXP(userData.level))) * 100;
-    const levelProgressBar = document.getElementById('level-progress-bar-stats');
-    if (levelProgressBar) {
-        levelProgressBar.style.width = `${levelProgress}%`;
-    }
-
-    // Update current level and next level
-    const currentLevelElement = document.getElementById('current-level-stats');
-    const nextLevelElement = document.getElementById('next-level-stats');
-    if (currentLevelElement && nextLevelElement) {
-        currentLevelElement.textContent = userData.level;
-        nextLevelElement.textContent = userData.level + 1;
-    }
+    userStats.achievements.forEach(achievementId => {
+        const achievement = achievements.find(a => a.id === achievementId);
+        if (achievement) {
+            const achievementElement = document.createElement('div');
+            achievementElement.className = 'achievement-badge';
+            achievementElement.innerHTML = `
+                <div class="achievement-icon">${achievement.icon}</div>
+                <div class="achievement-info">
+                    <div class="achievement-name">${achievement.name}</div>
+                    <div class="achievement-desc">${achievement.description}</div>
+                </div>
+            `;
+            container.appendChild(achievementElement);
+        }
+    });
 }
 
 // Add event listeners for the stats panel
@@ -270,10 +388,18 @@ export function setupStatsPanelListeners() {
 export function checkDailyGoal() {
     const progressPercent = getDailyGoalProgress();
     if (progressPercent >= 100) {
-        showAchievementNotification([{
-            icon: '🎯',
-            name: 'Goal Crusher',
-            description: 'You met your daily focus goal!'
-        }]);
+        // Only count as met if it's the first time today
+        const today = new Date().toISOString().split('T')[0];
+        if (userStats.lastActiveDate === today && !userStats.dailyGoalMetToday) {
+            userStats.dailyGoalsMet++;
+            userStats.dailyGoalMetToday = true;
+            saveStats();
+
+            showAchievementNotification([{
+                icon: '🎯',
+                name: 'Daily Goal Met!',
+                description: 'You completed your focus goal for today!'
+            }]);
+        }
     }
 }

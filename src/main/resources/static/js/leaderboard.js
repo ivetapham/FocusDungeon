@@ -1,35 +1,61 @@
 // leaderboard.js
 import { fetchUserIdAndStore, checkIfUserIsLoggedIn } from './utils.js';
 
+const BASE_XP = 100;
+const GROWTH_RATE = 1.2;
+
+function calculateLevelFromXP(xp) {
+    if (xp < BASE_XP) return 1;
+
+    let level = 1;
+    let xpNeeded = BASE_XP;
+    let totalXpNeeded = BASE_XP;
+
+    while (xp >= totalXpNeeded) {
+        level++;
+        xpNeeded = Math.floor(xpNeeded * GROWTH_RATE);
+        totalXpNeeded += xpNeeded;
+    }
+
+    return level;
+}
+
+function getXPForLevel(level) {
+    if (level <= 1) return 0;
+
+    let totalXp = 0;
+    let xpNeeded = BASE_XP;
+
+    for (let i = 2; i <= level; i++) {
+        totalXp += xpNeeded;
+        xpNeeded = Math.floor(xpNeeded * GROWTH_RATE);
+    }
+
+    return totalXp;
+}
+
 // Fetch leaderboard data from your existing endpoint
 export async function fetchLeaderboardData(type = 'world') {
     try {
-        console.log(`Fetching ${type} leaderboard data...`);
         const response = await fetch(`/leaderboard${type === 'friends' ? '?friends=true' : ''}`);
-        
+
         if (!response.ok) {
-            // Handle empty responses differently
-            if (response.status === 404) {
-                console.log("No leaderboard data found - returning empty array");
-                return [];
-            }
+            if (response.status === 404) return [];
             throw new Error(`Server responded with ${response.status}`);
         }
-        
+
         const data = await response.json();
-        console.log('Received users:', data.length);
-        
-        // Transform and validate data
-        const transformed = data.map(userStats => ({
-            username: userStats.user?.username || 'Unknown',
-            xp: userStats.xp || 0,
-            level: userStats.level || 1,
-            longestStreak: userStats.streak || 0
-        })).filter(user => user.xp > 0); // Filter out users with 0 XP
-        
-        console.log('Filtered users:', transformed.length);
-        return transformed;
-        
+
+        return data.map(userStats => {
+            const xp = userStats.xp || 0;
+            return {
+                username: userStats.user?.username || 'Unknown',
+                xp: xp,
+                level: calculateLevelFromXP(xp),
+                // Use currentStreak instead of streak if available
+                longestStreak: userStats.currentStreak || userStats.streak || 0
+            };
+        }).filter(user => user.xp > 0);
     } catch (error) {
         console.error('Error fetching leaderboard:', error);
         return [];
@@ -39,10 +65,7 @@ export async function fetchLeaderboardData(type = 'world') {
 // Render leaderboard data (without header row)
 export function renderLeaderboard(data, containerId) {
     const container = document.getElementById(containerId);
-    if (!container) {
-        console.error(`Container ${containerId} not found`);
-        return;
-    }
+    if (!container) return;
 
     container.innerHTML = '';
 
@@ -51,19 +74,22 @@ export function renderLeaderboard(data, containerId) {
         return;
     }
 
+    // Sort by XP descending (highest first)
+    data.sort((a, b) => b.xp - a.xx);
+
     data.forEach((user, index) => {
         const rankClass = index < 3 ? `rank-${index + 1}` : '';
         const row = document.createElement('div');
         row.className = `leaderboard-row ${rankClass}`;
-        
+
         row.innerHTML = `
             <div class="rank">${index + 1}</div>
             <div class="username">${user.username}</div>
             <div class="level">Lvl ${user.level}</div>
-            <div class="xp">${user.xp} XP</div>
+            <div class="xp">${user.xp.toLocaleString()} XP</div>
             <div class="streak">${user.longestStreak} days</div>
         `;
-        
+
         container.appendChild(row);
     });
 }

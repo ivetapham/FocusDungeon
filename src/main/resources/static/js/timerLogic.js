@@ -1,3 +1,5 @@
+import { recordSession } from './userStats.js';
+
 // Timer state variables
 let isSetupMode = true;
 let isFocusMode = false;
@@ -188,10 +190,10 @@ export function resetTimer(showModal = false) {
     if (showModal && totalTime > 0) {
         const elapsedTime = totalTime - remainingTime;
         const completionPercent = Math.min(100, Math.round((elapsedTime / totalTime) * 100));
-        
-        // Only show if they've completed at least something
-        if (elapsedTime > 10) {  // More than 10 seconds
+
+        if (elapsedTime > 10) {
             const xpEarned = calculateXP(elapsedTime, completionPercent);
+            recordSession(elapsedTime, false); // Add this line
             showCelebrationModal(xpEarned, elapsedTime, completionPercent, false);
         }
     }
@@ -234,6 +236,7 @@ function timerComplete() {
     playSound('sounds/level-up.mp3');
 
     // Show celebration modal instead of alert
+    recordSession(totalTime, true);
     const xpEarned = calculateXP(totalTime, 100);
     showCelebrationModal(xpEarned, totalTime, 100, true);
 }

@@ -1,16 +1,20 @@
 import { playSound } from './music.js';
 import { resetTimer } from './timerLogic.js';
 import { updateUserStats } from './utils.js';
- // ⬅ Import API pro ukládání do DB
+
+// Constants for level progression (aligned with profile.js)
+const BASE_XP = 100;
+const GROWTH_RATE = 1.2;
 
 // Mock user data (would be stored/loaded in a real app)
 export let userData = {
-    xp: 100,
+    xp: 0,
     level: 1,
-    streak: 1,
-    xpToNextLevel: 500,
+    streak: 0,
+    totalFocusTime: 0,
     lastCompletionDate: null
 };
+
 export function resetUserStats() {
     console.log("🔄 Resetování uživatelských statistik...");
 
@@ -18,63 +22,92 @@ export function resetUserStats() {
         xp: 0,
         level: 1,
         streak: 0,
-        xpToNextLevel: 500,
-        lastCompletionDate: null,
-        totalFocusTime: 0
+        totalFocusTime: 0,
+        lastCompletionDate: null
     });
 
+    saveUserData();
     console.log("✅ Uživatelské statistiky resetovány.");
 }
-// Show the celebration modal with XP reward
-export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent, isComplete) {
-    // Výpočet XP na základě procentuálního dokončení
-    const adjustedXP = Math.floor(xpEarned * (completionPercent / 100));
 
-    // Aktualizace modálního okna
-    document.getElementById('xp-earned').textContent = adjustedXP;
+// Calculate level from XP (aligned with profile.js)
+function calculateLevelFromXP(xp) {
+    if (xp < BASE_XP) return 1;
 
-    // Formátování času
-    const hours = Math.floor(timeInSeconds / 3600);
-    const minutes = Math.floor((timeInSeconds % 3600) / 60);
-    const seconds = timeInSeconds % 60;
-    document.getElementById('focus-time-stat').textContent =
-        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    let level = 1;
+    let xpNeeded = BASE_XP;
+    let totalXpNeeded = BASE_XP;
 
-    // Nastavení dokončovacího procenta
-    document.getElementById('completion-percent').textContent = `${completionPercent}%`;
-
-    // **Aktualizace uživatelských statistik**
-    userData.xp += adjustedXP;
-    userData.totalFocusTime += timeInSeconds;
-
-    // **Kontrola, zda se uživatel posunul na další level**
-    while (userData.xp >= userData.xpToNextLevel) {
-        userData.level++;
-        userData.xpToNextLevel = calculateXPForNextLevel(userData.level);
+    while (xp >= totalXpNeeded) {
+        level++;
+        xpNeeded = Math.floor(xpNeeded * GROWTH_RATE);
+        totalXpNeeded += xpNeeded;
     }
 
-    // **Aktualizace streaku**
-    updateStreak();
+    return level;
+}
 
-    // **Uložení do localStorage**
-    saveUserData();
+// Calculate total XP needed for a specific level (aligned with profile.js)
+function getXPForLevel(level) {
+    if (level <= 1) return 0;
 
-    // **Odeslání aktualizovaných statistik na backend**
-    updateUserStats(userData.xp, userData.level, userData.totalFocusTime, userData.streak);
+    let totalXp = 0;
+    let xpNeeded = BASE_XP;
 
-    // Nastavení informací o levelu v UI
+    for (let i = 2; i <= level; i++) {
+        totalXp += xpNeeded;
+        xpNeeded = Math.floor(xpNeeded * GROWTH_RATE);
+    }
+
+    return totalXp;
+}
+
+// Get level info (xp for current level, next level, etc.)
+// Get level info (xp for current level, next level, etc.)
+export function getLevelInfo(xp) {
+    const level = calculateLevelFromXP(xp);
+    const xpForCurrentLevel = getXPForLevel(level);
+    const xpForNextLevel = getXPForLevel(level + 1);
+
+    return {
+        level,
+        currentXP: xp,  // The user's actual current XP
+        xpForCurrentLevel,  // Total XP needed to reach current level
+        xpForNextLevel,    // Total XP needed to reach next level
+        xpNeededForNextLevel: xpForNextLevel - xpForCurrentLevel, // XP between current and next level
+        xpToNextLevel: xpForNextLevel - xp  // XP remaining to next level
+    };
+}
+
+// Show the celebration modal with XP reward
+export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent, isComplete) {
+    const adjustedXP = Math.floor(xpEarned * (completionPercent / 100));
+
+    // Update user data first
+    userData.xp += adjustedXP;
+    const currentXP = userData.xp;
+
+    // Get level info with updated XP
+    const levelInfo = getLevelInfo(currentXP);
+    userData.level = levelInfo.level;
+
+    document.getElementById('xp-to-next-level').textContent =
+        `${levelInfo.currentXP}/${levelInfo.xpNeededForNextLevel}`;
+
+    // Update UI elements - use the correct XP values
+    document.getElementById('xp-earned').textContent = adjustedXP;
     document.getElementById('current-level').textContent = userData.level;
     document.getElementById('next-level').textContent = userData.level + 1;
     document.getElementById('focus-streak').textContent = userData.streak;
+    document.getElementById('current-xp').textContent = currentXP;
 
-    // Nastavení XP progress baru
-    document.getElementById('current-xp').textContent = userData.xp;
-    document.getElementById('xp-to-next-level').textContent = userData.xpToNextLevel;
+    // Fix the XP display - use xpForNextLevel from levelInfo
+    document.getElementById('xp-to-next-level').textContent =
+        `${currentXP}/${levelInfo.xpForNextLevel}`;
 
-    const levelProgress = ((userData.xp - getLevelMinXP(userData.level)) /
-        (userData.xpToNextLevel - getLevelMinXP(userData.level))) * 100;
-
-    // Nastavení zprávy v modal okně
+    const levelProgress = ((userData.xp - levelInfo.xpForCurrentLevel) /
+        (levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel)) * 100;
+    // Set celebration message
     const messageElement = document.getElementById('celebration-message');
     if (isComplete) {
         messageElement.textContent = "Congratulations, brave adventurer! You've completed your focus quest!";
@@ -88,17 +121,17 @@ export function showCelebrationModal(xpEarned, timeInSeconds, completionPercent,
         }
     }
 
-    // Zobrazení modal okna
+    // Show modal
     document.getElementById('celebration-modal').classList.remove('hidden');
 
-    // **Spuštění zvuku podle úspěchu**
+    // Play sound
     if (isComplete) {
         playSound('sounds/victory.mp3');
     } else {
         playSound('sounds/partial-complete.mp3');
     }
 
-    // **Animace progress baru**
+    // Animate progress bar
     setTimeout(() => {
         document.getElementById('level-progress-bar').style.width = `${levelProgress}%`;
     }, 300);

@@ -49,8 +49,8 @@
 /* Stats Button and Panel */
 .stats-button {
     position: absolute;
-    top: 15px;
-    left: 15px;
+    top: 45px;
+    right: 15px;
     cursor: pointer;
     font-family: 'Press Start 2P', cursive;
     font-size: 0.6rem;

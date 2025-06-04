@@ -24,7 +24,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/styles.css", "/script.js",
-                                "/js/**", "/images/**", "/sounds/**","/css/**", "/setTime.html",
+                                "/js/**", "/images/**", "/sounds/**","/css/**", "/setTime.html", "/credits.html",
                                 "/css/base/**","/css/components/**","/css/pages/**","leaderboard","leaderboard.html").permitAll() // Povolí statické soubory
                         .requestMatchers("/api/auth/**").permitAll() // Povolí autentizační endpointy
                         .requestMatchers("/api/user/stats/**","/api/user/**").permitAll()
