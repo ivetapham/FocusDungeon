@@ -462,15 +462,15 @@ button:hover {
         grid-template-columns: 1fr;
         max-height: none;
     }
-    
+
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .friends-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .profile-tabs {
         overflow-x: auto;
         padding-bottom: 0.5rem;
@@ -483,26 +483,26 @@ button:hover {
         width: 95%;
         padding: 0;
     }
-    
+
     .profile-inner {
         padding: 1rem;
     }
-    
+
     .avatar-container {
         width: 120px;
         height: 120px;
     }
-    
+
     .level-badge {
         width: 30px;
         height: 30px;
         font-size: 0.8rem;
     }
-    
+
     .stats-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .friends-grid {
         grid-template-columns: 1fr;
     }
