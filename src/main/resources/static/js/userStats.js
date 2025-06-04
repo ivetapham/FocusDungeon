@@ -288,7 +288,21 @@ function updateStatsPanel() {
         dailyGoal: userStats.dailyGoal || 25 // Default 25 minute goal
     };
 
-    const levelInfo = getLevelInfo(dungeonUserData.xp || userStats.xp || 0);
+    // Get current XP from the most reliable source
+    const currentXP = dungeonUserData.xp || userStats.xp || 0;
+    const levelInfo = getLevelInfo(currentXP);
+
+    // Debug log to verify values
+    console.log('Level Progress Debug:', {
+        currentXP,
+        level: levelInfo.level,
+        xpForCurrentLevel: levelInfo.xpForCurrentLevel,
+        xpForNextLevel: levelInfo.xpForNextLevel,
+        xpInCurrentLevel: currentXP - levelInfo.xpForCurrentLevel,
+        levelRange: levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel,
+        progressPercent: ((currentXP - levelInfo.xpForCurrentLevel) /
+            (levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel)) * 100
+    });
 
     // Update all stat displays
     updateStatDisplay('total-focus-time', formatTime(stats.totalFocusTime));
@@ -303,9 +317,11 @@ function updateStatsPanel() {
 
     // Update progress bars
     updateProgressBar('daily-progress-bar', progressPercent);
-    updateProgressBar('level-progress-bar-stats',
-        ((levelInfo.xp - levelInfo.xpForCurrentLevel) /
-            (levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel)) * 100);
+
+    // Calculate level progress
+    const levelProgress = ((currentXP - levelInfo.xpForCurrentLevel) /
+        (levelInfo.xpForNextLevel - levelInfo.xpForCurrentLevel)) * 100;
+    updateProgressBar('level-progress-bar-stats', Math.min(100, levelProgress));
 
     // Update level displays
     updateStatDisplay('current-level-stats', levelInfo.level);
@@ -327,7 +343,14 @@ function updateStatDisplay(elementId, value) {
 function updateProgressBar(elementId, percent) {
     const element = document.getElementById(elementId);
     if (element) {
-        element.style.width = `${percent}%`;
+        // Ensure we don't exceed 100% or go below 0%
+        const clampedPercent = Math.min(100, Math.max(0, percent));
+        element.style.width = `${clampedPercent}%`;
+
+        // Debug log
+        console.log(`Updating ${elementId} to ${clampedPercent}%`);
+    } else {
+        console.error(`Progress bar element not found: ${elementId}`);
     }
 }
 
